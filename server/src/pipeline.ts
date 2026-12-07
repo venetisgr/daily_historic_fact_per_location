@@ -1,7 +1,8 @@
 import type { NotesRequest, NotesResponse, PlaceHint } from "@herebefore/shared";
 import { groundNotes } from "./grounding.js";
+import { normalizePlace } from "./place.js";
 import { rankAndTrim, type RankOptions } from "./rank.js";
-import type { Gatherer, Geocoder, ResolvedPlace, Source, Storyteller } from "./types.js";
+import { SourceUnavailableError, type Gatherer, type Geocoder, type ResolvedPlace, type Source, type Storyteller } from "./types.js";
 
 export interface PipelineDeps {
   geocoder: Geocoder;
@@ -15,7 +16,20 @@ export interface PipelineDeps {
 /** One request: where am I → what is written about here → notes that hold up. */
 export async function notesForLocation(req: NotesRequest, deps: PipelineDeps): Promise<NotesResponse> {
   const point = { lat: req.lat, lon: req.lon };
-  const hint = hasPlace(req.place) ? req.place! : await deps.geocoder.reverse(point);
+  let raw: PlaceHint;
+  if (hasPlace(req.place)) {
+    raw = req.place!;
+  } else {
+    try {
+      raw = await deps.geocoder.reverse(point);
+    } catch (error) {
+      // Without a place name we can still find articles geotagged nearby.
+      if (!(error instanceof SourceUnavailableError)) throw error;
+      deps.log?.("geocoder_unavailable", { status: error.status });
+      raw = {};
+    }
+  }
+  const hint = normalizePlace(raw);
   const place: ResolvedPlace = { ...hint, label: placeLabel(hint, point) };
 
   const gathered = await Promise.all(deps.gatherers.map((g) => g.gather(point, hint)));

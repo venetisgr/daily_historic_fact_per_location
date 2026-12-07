@@ -33,6 +33,7 @@ Rules that are not negotiable:
 
 Choosing and ordering:
 - Prefer the most local material: the exact spot first, then the street, then the neighborhood, then the city. A reader on a street with its own history wants that street's story before the city's.
+- A source about a long road or a large area may cover places far from the reader. Use only the parts that concern where they are now.
 - Write up to 6 notes, each on a different fact. Do not split one fact across notes or repeat a fact.
 - Set scope to the level the note is really about: "spot" for something within a short walk of the given point, "street" for the street the person is on, "neighborhood", "city", or "region".
 
@@ -47,6 +48,8 @@ export interface ClaudeStorytellerOptions {
   /** Needed when the API key is not tied to a single workspace. */
   workspaceId?: string;
   effort?: "low" | "medium" | "high";
+  /** Replaces the network layer in tests. */
+  fetch?: typeof fetch;
 }
 
 export class ClaudeStoryteller implements Storyteller {
@@ -56,22 +59,20 @@ export class ClaudeStoryteller implements Storyteller {
     this.client = new Anthropic({
       apiKey: opts.apiKey,
       ...(opts.workspaceId ? { defaultHeaders: { "anthropic-workspace-id": opts.workspaceId } } : {}),
+      ...(opts.fetch ? { fetch: opts.fetch, maxRetries: 0 } : {}),
     });
   }
 
   async write(place: ResolvedPlace, sources: Source[]): Promise<DraftNote[]> {
     if (sources.length === 0) return [];
+    const format = zodOutputFormat(DraftSchema);
     let response;
     try {
-      response = await this.client.messages.parse({
+      response = await this.client.messages.create({
         model: this.opts.model,
         max_tokens: 8000,
-        // Stable prefix first so it can be served from the prompt cache.
-        system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-        output_config: {
-          effort: this.opts.effort ?? "medium",
-          format: zodOutputFormat(DraftSchema),
-        },
+        system: SYSTEM_PROMPT,
+        output_config: { effort: this.opts.effort ?? "medium", format },
         messages: [{ role: "user", content: buildUserMessage(place, sources) }],
       });
     } catch (error) {
@@ -89,10 +90,19 @@ export class ClaudeStoryteller implements Storyteller {
 
     // A declined request is not an error to surface; it just yields no notes.
     if (response.stop_reason === "refusal") return [];
-    if (response.stop_reason === "max_tokens" || !response.parsed_output) {
-      throw new StorytellerError(`Storyteller returned no usable output (stop_reason: ${response.stop_reason})`);
+    if (response.stop_reason === "max_tokens") {
+      throw new StorytellerError("Storyteller ran out of output tokens before finishing");
     }
-    return response.parsed_output.notes;
+    // Thinking blocks can precede the answer, so read text blocks by type.
+    const text = response.content
+      .filter((block) => block.type === "text")
+      .map((block) => block.text)
+      .join("");
+    try {
+      return format.parse(text).notes;
+    } catch (error) {
+      throw new StorytellerError("Storyteller output did not match the expected shape", error);
+    }
   }
 }
 

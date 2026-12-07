@@ -6,14 +6,17 @@ the user: waiting on a workspace ID to run Claude live, and on a Cloudflare
 account to deploy.
 
 ## Verified so far (2026-12-07)
-- `npm test`: server unit + fixture-replay tests pass. `npm run typecheck`: clean.
-- `app/e2e/smoke.mjs`: web build in headless Chromium at iPhone size, mocked GPS, all checks pass.
-- Live server run against real Wikipedia + Nominatim for an unrecorded place (Beacon St, Boston) with `STORYTELLER=excerpt`: street, neighborhood and city articles all resolved.
+- `npm test`: 87 server tests pass (unit, fixture replay, stubbed Claude replies). `npm run typecheck`: clean.
+- `app/e2e/smoke.mjs`: web build in headless Chromium at iPhone size with mocked GPS, 15 checks pass.
+- `npx expo-doctor`: 20/20. `npx expo export --platform ios` bundles.
+- `npx wrangler deploy --dry-run` bundles the Worker (345 KB gzipped). Not deployed.
+- Live server run against real Wikipedia + Nominatim for an unrecorded place (Beacon St, Boston) with `STORYTELLER=excerpt`: street, neighborhood and city articles all resolved (run before the matcher was tightened; the recorded locations were re-recorded live afterwards).
 - Real Claude call reaches the API and fails only on the missing workspace header (surfaces as HTTP 502 `storyteller_unavailable`).
+- Independent review done; all nine findings addressed, each with a test where the code is testable offline.
 
 ## Not yet verified
 - Notes actually written by Claude (prompt quality, structured output round-trip).
-- The app on a real iPhone in Expo Go (native geocoder path, safe areas).
+- The app on a real iPhone in Expo Go (native geocoder path and its abbreviations, safe areas, re-locating when the app comes back to the foreground).
 - `server/src/worker.ts` on Cloudflare Workers.
 
 ## Next
@@ -37,3 +40,6 @@ account to deploy.
 - 2026-12-07: Named articles (street, neighborhood, city) are always sent to the storyteller ahead of merely-nearby ones; a search hit only counts as "the street's article" if its title names the street.
 - 2026-12-07: Lead images ship in Phase 1 with a link to the file page for credit; full author/license text stays in Phase 3.
 - 2026-12-07: Seen-note memory deferred to Phase 2 with the rest of the "random" work.
+- 2026-12-07: A place name matches an article only when the title IS the name (plus an optional qualifier); streets also follow redirects, accepted only if the target is geotagged nearby or its text names the town.
+- 2026-12-07: The grounding gate rejects a note citing any unknown source id, and clamps a note's scope to its most local cited source.
+- 2026-12-07: No prompt caching for now: the system prompt is far below the minimum cacheable size, so the marker would do nothing.

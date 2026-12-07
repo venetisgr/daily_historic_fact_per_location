@@ -2,6 +2,7 @@ import type { NotesResponse } from "@herebefore/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  AppState,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -13,7 +14,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NoteCard } from "../components/NoteCard";
 import { fetchNotes, NotesError } from "../lib/api";
-import { currentFix, LocationDeniedError, parseCoordinates, type Fix } from "../lib/location";
+import { currentFix, LocationDeniedError, metresBetween, parseCoordinates, type Fix } from "../lib/location";
 import { colors, fonts, space } from "../theme";
 
 type State =
@@ -27,6 +28,9 @@ const PRESETS = [
   { label: "Tysons, VA", lat: 38.9187, lon: -77.2311 },
   { label: "Constitution Ave, DC", lat: 38.8921, lon: -77.026 },
 ];
+
+/** Moving less than this does not change what there is to say. */
+const MOVED_ENOUGH_M = 150;
 
 export default function HereScreen() {
   const insets = useSafeAreaInsets();
@@ -71,30 +75,70 @@ export default function HereScreen() {
     void locate();
   }, [locate]);
 
+  /** A GPS fix is re-taken; a typed place is simply fetched again. */
+  const refresh = useCallback(() => {
+    const fix = "fix" in state ? state.fix : undefined;
+    return fix && fix.source === "manual" ? load(fix) : locate();
+  }, [state, load, locate]);
+
+  // Coming back to the app (after reading a source, or after a walk): fetch
+  // again only if the person has actually moved.
+  const latest = useRef(state);
+  latest.current = state;
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (status) => {
+      const now = latest.current;
+      if (status !== "active" || now.kind !== "ready" || now.fix.source !== "gps") return;
+      const shown = now.fix;
+      const id = request.current;
+      currentFix()
+        .then((fix) => {
+          if (id === request.current && metresBetween(shown, fix) > MOVED_ENOUGH_M) void load(fix);
+        })
+        .catch(() => {});
+    });
+    return () => sub.remove();
+  }, [load]);
+
   const submitCoords = () => {
     const parsed = parseCoordinates(coordText);
     setCoordError(!parsed);
-    if (parsed) void load(parsed);
+    if (parsed) void load({ ...parsed, source: "manual" });
   };
 
   const busy = state.kind === "locating" || state.kind === "loading";
   const fix = "fix" in state ? state.fix : undefined;
   const place = state.kind === "ready" ? state.data.place : undefined;
-  const [headline, ...rest] = place ? place.label.split(", ") : [];
+  // Most specific name as the headline, the wider area underneath. With no
+  // names at all the label is a coordinate pair, shown whole.
+  const names = place
+    ? [place.street, place.neighborhood, place.city, place.region].filter(
+        (v, i, all): v is string => !!v && all.indexOf(v) === i,
+      )
+    : [];
+  const headline = names[0] ?? place?.label;
+  const rest = names.slice(1, 3);
 
   return (
     <ScrollView
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + space.lg, paddingBottom: insets.bottom + space.xl }]}
       keyboardShouldPersistTaps="handled"
-      refreshControl={<RefreshControl refreshing={false} onRefresh={() => (fix ? load(fix) : locate())} tintColor={colors.accent} />}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={colors.accent} />}
     >
       <View style={styles.column}>
-        <Text style={styles.brand}>HERE BEFORE</Text>
+        <View style={styles.topRow}>
+          <Text style={styles.brand}>HERE BEFORE</Text>
+          {state.kind === "ready" ? (
+            <Pressable onPress={refresh} accessibilityRole="button" hitSlop={12} testID="refresh">
+              <Text style={styles.refresh}>Refresh</Text>
+            </Pressable>
+          ) : null}
+        </View>
 
         {place ? (
           <View style={styles.header}>
-            <Text style={styles.youAre}>You are on</Text>
+            <Text style={styles.youAre}>{place.street ? "You are on" : "You are in"}</Text>
             <Text style={styles.place} accessibilityRole="header" testID="place-label">
               {headline}
             </Text>
@@ -164,7 +208,12 @@ export default function HereScreen() {
             <View style={styles.pickerBody}>
               <View style={styles.presets}>
                 {PRESETS.map((p) => (
-                  <Pressable key={p.label} style={styles.chip} onPress={() => load(p)} accessibilityRole="button">
+                  <Pressable
+                    key={p.label}
+                    style={styles.chip}
+                    onPress={() => load({ lat: p.lat, lon: p.lon, source: "manual" })}
+                    accessibilityRole="button"
+                  >
                     <Text style={styles.chipText}>{p.label}</Text>
                   </Pressable>
                 ))}
@@ -213,14 +262,9 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   content: { paddingHorizontal: space.md, alignItems: "center" },
   column: { width: "100%", maxWidth: 560 },
-  brand: {
-    fontFamily: fonts.sans,
-    fontSize: 12,
-    fontWeight: "700",
-    letterSpacing: 2.4,
-    color: colors.accent,
-    marginBottom: space.md,
-  },
+  topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: space.md },
+  brand: { fontFamily: fonts.sans, fontSize: 12, fontWeight: "700", letterSpacing: 2.4, color: colors.accent },
+  refresh: { fontFamily: fonts.sans, fontSize: 14, fontWeight: "600", color: colors.accent },
   header: { marginBottom: space.lg },
   youAre: { fontFamily: fonts.serif, fontStyle: "italic", fontSize: 16, color: colors.inkSoft, marginBottom: 2 },
   place: { fontFamily: fonts.serif, fontSize: 34, lineHeight: 39, fontWeight: "700", color: colors.ink },

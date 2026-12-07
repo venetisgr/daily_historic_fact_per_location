@@ -120,8 +120,8 @@ imported by both app and server so they cannot drift.
 - **Grounding:** notes carry `sourceIds` that the server validates. The API's
   built-in citations feature is not used because it cannot be combined with
   structured output.
-- **Prompt caching:** the system prompt is frozen and cached; sources go after
-  the cache breakpoint.
+- **Prompt caching:** not used yet. The system prompt is far below the minimum
+  cacheable size; revisit if it grows.
 - **Refusals and errors:** a refusal yields no notes and an API error yields a
   "try again" message; neither ever produces an invented note.
 - **Grounding gate:** besides checking cited source ids, the server drops any

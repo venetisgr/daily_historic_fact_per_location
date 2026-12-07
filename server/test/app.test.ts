@@ -64,8 +64,8 @@ describe("POST /v1/notes", () => {
   it("returns the town's story for Tysons", async () => {
     const { deps, point } = depsFor("tysons");
     const data = NotesResponseSchema.parse(await (await post(createApp(deps), point)).json());
-    expect(data.notes.map((n) => n.title)).toEqual(["About Tysons, Virginia"]);
-    expect(data.notes[0]!.scope).toBe("city");
+    expect(data.notes.map((n) => n.title)).toEqual(["About Virginia State Route 7", "About Tysons, Virginia"]);
+    expect(data.notes.map((n) => n.scope)).toEqual(["street", "city"]);
   });
 
   it("puts notes the device has not shown yet first", async () => {
@@ -103,6 +103,23 @@ describe("POST /v1/notes", () => {
     const r2 = await post(broken, point);
     expect(r2.status).toBe(502);
     expect(await r2.json()).toMatchObject({ error: { code: "storyteller_unavailable" } });
+  });
+
+  it("still answers from nearby articles when the geocoder is down", async () => {
+    const { deps, point } = depsFor("tysons");
+    const noNames = { ...deps, geocoder: { reverse: async () => { throw new SourceUnavailableError("Nominatim", 429); } } };
+    const res = await post(createApp(noNames), point);
+    expect(res.status).toBe(200);
+    const data = NotesResponseSchema.parse(await res.json());
+    expect(data.place.label).toBe("38.9187, -77.2311");
+  });
+
+  it("understands an iPhone's abbreviated place names", async () => {
+    const { deps, point } = depsFor("constitution-ave");
+    const res = await post(createApp(deps), { ...point, place: { street: "Constitution Ave NW", city: "Washington", region: "DC", country: "United States" } });
+    const data = NotesResponseSchema.parse(await res.json());
+    expect(data.place.label).toBe("Constitution Avenue NW, Washington, District of Columbia");
+    expect(data.notes[0]).toMatchObject({ title: "About Constitution Avenue", scope: "street" });
   });
 
   it("uses the device's place hint instead of geocoding when one is sent", async () => {

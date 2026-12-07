@@ -44,6 +44,20 @@
    "query": {
     "pages": [
      {
+      "pageid": 137582,
+      "ns": 0,
+      "title": "McLean, Virginia",
+      "index": 5,
+      "coordinates": [
+       {
+        "lat": 38.93416667,
+        "lon": -77.1775,
+        "primary": true,
+        "globe": "earth"
+       }
+      ]
+     },
+     {
       "pageid": 137593,
       "ns": 0,
       "title": "Tysons, Virginia",
@@ -68,12 +82,6 @@
       "ns": 0,
       "title": "Virginia State Route 7",
       "index": 3
-     },
-     {
-      "pageid": 4007341,
-      "ns": 0,
-      "title": "Greensboro station (Washington Metro)",
-      "index": 5
      },
      {
       "pageid": 62615134,
@@ -380,6 +388,27 @@
     "coordinates": 500
    }
   },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&titles=Leesburg+Pike&redirects=1&prop=coordinates%7Cpageprops&colimit=max&ppprop=disambiguation": {
+   "batchcomplete": true,
+   "query": {
+    "redirects": [
+     {
+      "from": "Leesburg Pike",
+      "to": "Virginia State Route 7"
+     }
+    ],
+    "pages": [
+     {
+      "pageid": 1832474,
+      "ns": 0,
+      "title": "Virginia State Route 7"
+     }
+    ]
+   },
+   "limits": {
+    "coordinates": 500
+   }
+  },
   "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&pageids=137593&prop=extracts%7Cpageimages%7Cinfo&explaintext=1&exsectionformat=wiki&piprop=thumbnail%7Coriginal%7Cname&pithumbsize=800&inprop=url": {
    "batchcomplete": true,
    "query": {
@@ -410,6 +439,40 @@
       "fullurl": "https://en.wikipedia.org/wiki/Tysons,_Virginia",
       "editurl": "https://en.wikipedia.org/w/index.php?title=Tysons,_Virginia&action=edit",
       "canonicalurl": "https://en.wikipedia.org/wiki/Tysons,_Virginia"
+     }
+    ]
+   }
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&pageids=1832474&prop=extracts%7Cpageimages%7Cinfo&explaintext=1&exsectionformat=wiki&piprop=thumbnail%7Coriginal%7Cname&pithumbsize=800&inprop=url": {
+   "batchcomplete": true,
+   "query": {
+    "pages": [
+     {
+      "pageid": 1832474,
+      "ns": 0,
+      "title": "Virginia State Route 7",
+      "extract": "Virginia State Route 7 (VA 7) is a major primary state highway and busy commuter route in Northern Virginia, United States.  It travels southeast from Downtown Winchester to Washington Street (SR 400) in Downtown Alexandria. Its route largely parallels those of the Washington & Old Dominion Trail and the Potomac River. Between its western terminus and I-395, SR 7 is part of the National Highway System. In 1968, the Virginia State Highway Commission designated the road as the \"Harry Flood Byrd Highway\" between Alexandria and Winchester to commemorate Harry F. Byrd Sr. (1887–1966).\n\n\n== Route description ==\n\nSR 7 begins downtown in the independent city of Winchester, as East Piccadilly Street at an intersection of Cameron Street (Route 11/Route 522), and it continues through the east end of the city, along North East Lane, National Avenue, and finally Berryville Avenue. SR 7 exits the city into surrounding Frederick County, where its name changes to Berryville Pike and it becomes a four-lane highway. SR 7 continues across the overpass of I-81 and then into Clarke County.\nSR 7 enters Clarke County from Frederick County, crossing Opequon Creek, and continues towards the town of Berryville. Business SR 7 splits off just west of Berryville and passes through the town, while the main route bypasses the town to the north. Both routes cross Route 340, and Business SR 7 rejoins SR 7 just east of the town. SR 7 crosses the Shenandoah River and its name changes to the Harry Flood Byrd Highway. SR 7 crosses the Loudoun–Clarke county line and the Appalachian Trail at the summit of Snickers Gap in the Blue Ridge Mountains.\n\nSR 7 descends out of the Blue Ridge Mountains and enters the rural western area of Loudoun County as Leesburg Pike at Snickers Gap. It intersects the northern end of the Snickersville Turnpike, and then it passes just north of the village of Bluemont (formerly Snickersville). Next SR 7 curves just south of Jefferson County, West Virginia.\nSR 7 becomes a divided, limited-access highway with a speed limit of 55 mph (89 km/h) just west of Round Hill, where another Business SR 7 splits off to serve the towns of Round Hill, Purcellville, and Hamilton, while the main road runs outside of the towns as a bypass. Business SR 7 rejoins the main road at the interchange with SR 9 in Paeonian Springs.\nSR 7 continues towards the well-developed eastern half of Loudoun County as a four-lane divided highway with some at-grade intersections, and it passes through Clarke's Gap in Catoctin Mountain. Another Business SR 7 splits off on the western side of Leesburg, the county seat of Loudoun County. The main road continues as the Leesburg Bypass, and merges with the bypass of Route 15 around the southern side of Leesburg, while the business route passes through town as Market Street. SR 7 Business intersects with King Street (Business Route 15) by the county courthouse in the center of Leesburg.\nThe Virginia Department of Transportation has plans to widen the section of SR 7 between SR 9 and East Market Street. However, due to highway budget restrictions, this project was put on hold in June 2008. In December 2014, construction began on the widening of this section of SR 7. In addition to widening Westbound SR 7 from two to three lanes, the median was modified to limit left turns into and out of Roxbury Hall Road, Leeland Orchard Road, White Gate Place, and Beechnut Place. In addition to the work on SR 7, roundabouts were installed at the interchange between SR 7 and SR 9. The southern roundabout combined the separate intersections of the on and off ramps from SR 7 and Colonial Highway/Dry Mill Road into one.\nThe SR 7 bypass crosses the Washington & Old Dominion Trail just before the US 15 bypass splits off from SR 7 in eastern Leesburg, and then SR 7 Bus. rejoins the main highway near the same location. SR 7 continues on through the eastern half of Leesburg, with six lanes. It crosses Goose Creek and passes through Ashburn.\n\nSR 7 was rebuilt as a controlled-access highway through eastern portions of Loudoun County. To accomplish this, highway interchanges were constructed replacing the ordinary intersections at Belmont Ridge Road, Claiborne Parkway, Ashburn Village Boulevard, and Loudoun County Parkway while closing the intersection of Lexington Drive. A new overpass was constructed to carry Sycolin Road across SR 7 in Leesburg, which opened to traffic on August 11, 2014. An additional interchange was also opened at Battlefield Parkway in Leesburg on June 28, 2021.\nSR 7 continues as a controlled-access freeway and passes by numerous housing subdivisions, businesses, and shopping areas between an interchange with SR 28 and the Fairfax County line in Sterling.\nSR 7 is named Leesburg Pike all the way across Fairfax County, where it is mainly a suburban route. It enters Fairfax County at the intersection of Dranesville Road (SR 228), approximately half a mile west of the interchange with the Fairfax County Parkway (SR 286) and Algonkian Parkway.  It continues through Fairfax County, passing by subdivisions in Great Falls, Vienna, and Reston. Then it passes through Tysons, where it has interchanges with the Dulles Access and Toll Roads (SR 267) and SR 123. In between these two intersections, the Washington Metro's Silver Line runs through its median. After passing south of the Tysons Corner Center shopping mall, it interchanges with the Capital Beltway (I-495) in McLean and interchanges with I-66 a half mile (0.8 km) west of the West Falls Church Metro Station.\n\nSR 7 enters Falls Church and becomes Broad Street and marks the north/south division for city streets.  The road intersects with Washington Street (US 29) in the city's center and crosses the Washington & Old Dominion Trail in the city's west end.  SR 7 re-enters Fairfax County as Leesburg Pike and passes through Seven Corners, named for the five roads that intersect, including Hillwood Avenue (SR 338) and Arlington Boulevard (Route 50), which is grade separated from the rest of the intersection.  From there, it travels to Bailey's Crossroads, where it interchanges with Columbia Pike (SR 244).\nSR 7 enters Alexandria from Fairfax County and briefly forms the border between Alexandria and Arlington County, and then interchanges with I-395. It continues as King Street through Alexandria, passing by Alexandria City High School, George Washington Masonic National Memorial, Union Station (Amtrak and Virginia Railway Express), and the King Street–Old Town Metro station. SR 7 ends at the intersection of King Street and Washington Street (SR 400) in Old Town Alexandria, one quarter of a mile (0.4 km) west of the Potomac River.\n\n\n== Future ==\n\n\n=== Intersection at Baron Cameron Avenue ===\nOn August 19, 2019, a third left-turn lane was added from SR 7 west to Baron Cameron Avenue. This was in place of constructing a partial interchange at the intersection, for which SR 7 east lanes would travel under Baron Cameron Avenue; the project was never started, as the Virginia Department of Transportation failed to allocate sufficient funding for the project and lack of competition led to higher than forecasted bids for the Route 7 widening.\n\n\n=== Fairfax County widening project ===\nThe Virginia Department of Transportation is working on widening SR 7 from four to six lanes and adding shared-use paths along SR 7 between Reston Avenue and Jarrett Valley Drive in Fairfax County. The project is expected to cost $313.9 million and should be completed by mid-2024.\n\n\n=== Renaming the highway in Loudoun County ===\nThe Loudoun County Board of Supervisors voted to rename the section of SR 7 within Loudoun County from Harry Byrd Highway to Leesburg Pike on December 7, 2021. This is in an effort to restore historical names and remove segregationist and Confederate symbols throughout the county.\n\n\n=== Route 690 interchange ===\nOn May 1, 2026, a groundbreaking ceremony took place for a highway interchange with Virginia State Route 690. The project is meant to relive traffic on Virginia State Route 287 and to improve access to Mountain View Elementary and Woodgrove High School. The project's budget is $64.5 million with planned completion set for winter of 2029.\n\n\n== Major intersections ==\n\n\n== Special routes ==\n\n\n=== Berryville business route ===\n\nState Route 7 Business (SR 7 Bus.) is a business route in the U.S. state of Virginia. It follows Main Street through downtown Berryville.\n\n\n=== Purcellville business route ===\n\nState Route 7 Business (SR 7 Bus.) is a business route in the U.S. state of Virginia. It runs 9.28 miles (14.93 km) from SR 7 just west of Round Hill to SR 9 just west of Leesburg, where the roadway continues east and south as SR 699. The route provides access from the main route, SR 7, to Purcellville. The route has multiple names along its length including Loudoun Street, Main Street, and Colonial Highway. The route was formed in two segments. The first one was formed in 1980, and the second one was formed in 1987.\nThe route's western end is at its parent route, SR 7. It then intersects New Cut Road and Main Street, both part of SR 719. It meets SR 7 once again at a diamond interchange. After that, the route meets State Route 287 (SR 287) at a roundabout.  The route's eastern end is at State Route 9 (SR 9) (Charles Town Pike), where it goes east and south as SR 699 (Dry Mill Rd.).\nThe first segment of the route was commissioned in 1980 between SR 287 and SR 9. The second segment of the route was commissioned in 1987 between SR 287 and SR 7. These segments were both designated along the former alignment of its parent route, SR 7.\n\n\n=== Leesburg business route ===\n\nState Route 7 Business (SR 7 Bus.) is a business route in the U.S. state of Virginia. It follows Market Street through downtown Leesburg. In downtown Leesburg, SR 7 Bus. intersects with US 15 Bus.\n\n\n== References ==\n\n\n== External links ==\n\nSR 7 at The Virginia Highways Project",
+      "thumbnail": {
+       "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Virginia_7.svg/960px-Virginia_7.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+       "width": 800,
+       "height": 800
+      },
+      "original": {
+       "source": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Virginia_7.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+       "width": 600,
+       "height": 600
+      },
+      "pageimage": "Virginia_7.svg",
+      "contentmodel": "wikitext",
+      "pagelanguage": "en",
+      "pagelanguagehtmlcode": "en",
+      "pagelanguagedir": "ltr",
+      "touched": "2026-12-06T11:13:17Z",
+      "lastrevid": 1379891612,
+      "length": 32843,
+      "fullurl": "https://en.wikipedia.org/wiki/Virginia_State_Route_7",
+      "editurl": "https://en.wikipedia.org/w/index.php?title=Virginia_State_Route_7&action=edit",
+      "canonicalurl": "https://en.wikipedia.org/wiki/Virginia_State_Route_7"
      }
     ]
    }

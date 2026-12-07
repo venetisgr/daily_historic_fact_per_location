@@ -56,6 +56,23 @@ describe("groundNotes", () => {
     expect(dropped.map((d) => d.reason)).toEqual(["cites no supplied source", "cites no supplied source"]);
   });
 
+  it("drops a note that mixes a real source with one that was never supplied", async () => {
+    const { notes, dropped } = await groundNotes([draft({ sourceIds: ["S1", "S99"] })], sources);
+    expect(notes).toEqual([]);
+    expect(dropped[0]!.reason).toBe("cites a source that was not supplied");
+  });
+
+  it("will not badge a note as more local than its most local source", async () => {
+    const { notes } = await groundNotes(
+      [draft({ title: "A country crossroads", body: "Until the 1950s this was a quiet rural intersection with a few stores.", era: "1950s", scope: "street", sourceIds: ["S2"] })],
+      sources,
+    );
+    expect(notes[0]!.scope).toBe("city");
+    // A note may still be broader than its sources: a street source can back a city-level note.
+    const broader = await groundNotes([draft({ scope: "city" })], sources);
+    expect(broader.notes[0]!.scope).toBe("city");
+  });
+
   it("drops a note stating a year its cited sources never mention", async () => {
     const { notes, dropped } = await groundNotes(
       [draft({ body: "The avenue was originally known as B Street and was renamed in 1934 after a long debate." })],
@@ -107,5 +124,29 @@ describe("unsupportedYears", () => {
   });
   it("flags only what is missing", () => {
     expect(unsupportedYears("Built 1815, rebuilt 1900, busy in the 1920s.", "began operation in 1815")).toEqual(["1900", "1920s"]);
+  });
+  it("reads '1800s' as the century, not the decade", () => {
+    expect(unsupportedYears("In the mid-1800s it was farmland.", "A farm was established in 1851.")).toEqual([]);
+    expect(unsupportedYears("By the early 1900s trolleys ran here.", "The trolley opened in 1923.")).toEqual([]);
+    expect(unsupportedYears("In the 1800s it was farmland.", "A farm was established in 1751.")).toEqual(["1800s"]);
+  });
+  it("understands abbreviated decades and ranges in the source", () => {
+    expect(unsupportedYears("It boomed in the 1960s.", "Growth came in the 1950s and '60s.")).toEqual([]);
+    expect(unsupportedYears("Fighting ended in 1865.", "During the war of 1861–65 the town emptied.")).toEqual([]);
+  });
+  it("checks abbreviated decades and ranges in the note", () => {
+    expect(unsupportedYears("It boomed in the 1950s and 60s.", "Growth came in the 1950s.")).toEqual(["1960s"]);
+    expect(unsupportedYears("The war of 1861–65 emptied the town.", "The war began in 1861.")).toEqual(["1865"]);
+  });
+  it("does not invent a range from ordinary numbers", () => {
+    expect(unsupportedYears("In 1931 and 12 years later it was widened.", "Renamed in 1931.")).toEqual([]);
+    expect(unsupportedYears("Widened between 1925-1933.", "Lengthened and widened between 1925 and 1933.")).toEqual([]);
+  });
+  it("treats 1,500 and 1500 as the same number", () => {
+    expect(unsupportedYears("The estate covered 1500 acres.", "It spanned 1,500 acres.")).toEqual([]);
+    expect(unsupportedYears("The estate covered 1,500 acres.", "It spanned 1500 acres.")).toEqual([]);
+  });
+  it("a decade in the source does not prove an exact year in the note", () => {
+    expect(unsupportedYears("It opened in 1950.", "It opened in the 1950s.")).toEqual(["1950"]);
   });
 });

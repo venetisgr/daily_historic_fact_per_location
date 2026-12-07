@@ -1,4 +1,4 @@
-import type { Note } from "@herebefore/shared";
+import { SCOPES, type Note, type Scope } from "@herebefore/shared";
 import type { DraftNote, Source } from "./types.js";
 
 export interface GroundingResult {
@@ -7,10 +7,14 @@ export interface GroundingResult {
   dropped: Array<{ title: string; reason: string }>;
 }
 
+const SCOPE_ORDER = Object.fromEntries(SCOPES.map((s, i) => [s, i])) as Record<Scope, number>;
+
 /**
  * The gate between what the model wrote and what a person sees. A draft
- * survives only if it cites sources it was actually given and every year it
- * states appears in those sources.
+ * survives only if every source it cites is one it was given and every year
+ * it states appears in those sources. It checks dates and provenance, not
+ * meaning: centuries ("19th century") and other facts are left to the prompt
+ * and to the evaluation set.
  */
 export async function groundNotes(drafts: DraftNote[], sources: Source[]): Promise<GroundingResult> {
   const byId = new Map(sources.map((s) => [s.id, s]));
@@ -27,9 +31,14 @@ export async function groundNotes(drafts: DraftNote[], sources: Source[]): Promi
       reject("empty or too short");
       continue;
     }
-    const cited = [...new Set(draft.sourceIds)].map((id) => byId.get(id)).filter((s): s is Source => !!s);
+    const ids = [...new Set(draft.sourceIds)];
+    const cited = ids.map((id) => byId.get(id)).filter((s): s is Source => !!s);
     if (cited.length === 0) {
       reject("cites no supplied source");
+      continue;
+    }
+    if (cited.length !== ids.length) {
+      reject("cites a source that was not supplied");
       continue;
     }
     const titleKey = title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -49,13 +58,18 @@ export async function groundNotes(drafts: DraftNote[], sources: Source[]): Promi
       ? cited.flatMap((s) => s.images).find((img) => img.id === draft.imageId)
       : undefined;
 
+    // A note cannot claim to be more local than the most local source it
+    // cites: one drawn only from the city article is not about "this street".
+    const mostLocal = cited.reduce((best, s) => (SCOPE_ORDER[s.scope] < SCOPE_ORDER[best] ? s.scope : best), cited[0]!.scope);
+    const scope = SCOPE_ORDER[draft.scope] < SCOPE_ORDER[mostLocal] ? mostLocal : draft.scope;
+
     seenTitles.add(titleKey);
     notes.push({
       id: await noteId(cited[0]!.url, titleKey),
       title,
       body,
       era: draft.era.trim(),
-      scope: draft.scope,
+      scope,
       sources: cited.map((s) => ({ title: s.title, url: s.url, publisher: s.publisher })),
       ...(image
         ? {
@@ -73,18 +87,53 @@ export async function groundNotes(drafts: DraftNote[], sources: Source[]): Promi
   return { notes, dropped };
 }
 
+interface YearClaim {
+  label: string;
+  year: number;
+  /** "1950s" covers 1950–1959; "1800s" covers the whole century. */
+  span: number;
+}
+
+const YEAR = /\b(1[0-9]{3}|20[0-9]{2})(s)?\b/g;
+/** "1950s and '60s", "1950s to 60s": the second decade borrows the century. */
+const DECADE_PAIR = /\b(1[0-9]|20)[0-9]{2}s\s*(?:and|or|to|through|[-–—])\s*['’]?([0-9]0)s\b/g;
+/** "1861–65": the end of a range borrows the century. */
+const YEAR_RANGE = /\b(1[0-9]|20)([0-9]{2})\s*[-–—]\s*([0-9]{2})\b(?![-–—,]?[0-9])/g;
+
+/** "1,500 acres" and "1500 acres" are the same number. */
+const plainNumbers = (text: string) => text.replace(/(\d),(?=\d{3}\b)/g, "$1");
+
+function yearClaims(text: string): YearClaim[] {
+  const claims: YearClaim[] = [];
+  for (const m of text.matchAll(YEAR)) {
+    const year = Number(m[1]);
+    claims.push({ label: m[0], year, span: m[2] ? (year % 100 === 0 ? 100 : 10) : 1 });
+  }
+  for (const m of text.matchAll(DECADE_PAIR)) {
+    claims.push({ label: `${m[1]}${m[2]}s`, year: Number(`${m[1]}${m[2]}`), span: 10 });
+  }
+  for (const m of text.matchAll(YEAR_RANGE)) {
+    if (Number(m[3]) > Number(m[2])) claims.push({ label: `${m[1]}${m[3]}`, year: Number(`${m[1]}${m[3]}`), span: 1 });
+  }
+  return claims;
+}
+
 /**
  * Years and decades stated in the note that the cited text never mentions.
- * "1931" must appear verbatim; "1950s" is satisfied by any year 1950–1959.
+ * "1931" must appear as a year; "1950s" is satisfied by any year 1950–1959
+ * and "1800s" by any year that century. Abbreviated forms are expanded on
+ * both sides, so a note's "1960s" is supported by a source's "1950s and '60s".
  */
 export function unsupportedYears(noteText: string, sourceText: string): string[] {
+  const sourceYears = yearClaims(plainNumbers(sourceText));
   const missing = new Set<string>();
-  for (const m of noteText.matchAll(/\b(1[0-9]{3}|20[0-9]{2})(s)?\b/g)) {
-    const year = m[1]!;
-    const supported = m[2]
-      ? new RegExp(`\\b${year.slice(0, 3)}\\d`).test(sourceText)
-      : new RegExp(`\\b${year}`).test(sourceText);
-    if (!supported) missing.add(m[0]);
+  for (const claim of yearClaims(plainNumbers(noteText))) {
+    const supported = sourceYears.some((s) =>
+      claim.span === 1
+        ? s.span === 1 && s.year === claim.year
+        : s.year >= claim.year && s.year < claim.year + claim.span,
+    );
+    if (!supported) missing.add(claim.label);
   }
   return [...missing];
 }

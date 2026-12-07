@@ -5,7 +5,7 @@
  },
  "responses": {
   "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&addressdetails=1&accept-language=en&lat=38.8921&lon=-77.026": {
-   "place_id": 347417478,
+   "place_id": 349113251,
    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
    "osm_type": "way",
    "osm_id": 589533514,
@@ -58,18 +58,10 @@
       ]
      },
      {
-      "pageid": 1878619,
+      "pageid": 3819290,
       "ns": 0,
-      "title": "Virginia Avenue",
-      "index": 5,
-      "coordinates": [
-       {
-        "lat": 38.89641667,
-        "lon": -77.04872222,
-        "primary": true,
-        "globe": "earth"
-       }
-      ]
+      "title": "List of state-named roadways in Washington, D.C.",
+      "index": 5
      },
      {
       "pageid": 5032220,

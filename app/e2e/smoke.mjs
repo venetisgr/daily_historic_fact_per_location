@@ -67,6 +67,9 @@ try {
   const loaded = await imagesLoaded(page);
   check("photos load", loaded.total > 0 && loaded.ok === loaded.total, `${loaded.ok}/${loaded.total}`);
   if (shots) await page.screenshot({ path: join(shots, "constitution-ave.png") });
+  await page.getByTestId("refresh").click();
+  await page.getByTestId("note-card").first().waitFor({ timeout: 20_000 });
+  check("refresh takes a new fix and reloads", (await page.getByTestId("place-label").innerText()) === "Constitution Avenue Northwest");
 
   // --- Typing coordinates for Tysons -----------------------------------
   await page.getByTestId("picker-toggle").click();
@@ -76,8 +79,10 @@ try {
   await page.getByTestId("coord-input").fill("38.9187, -77.2311");
   await page.getByTestId("coord-go").click();
   await page.getByText("Leesburg Pike").first().waitFor({ timeout: 20_000 });
-  const tysons = await page.getByTestId("note-card").first().innerText();
-  check("Tysons leads with the town's history", tysons.includes("Peach Grove") && tysons.toUpperCase().includes("THIS TOWN"));
+  const tysonsCards = await page.getByTestId("note-card").allInnerTexts();
+  check("Tysons leads with the street, found under its other name", tysonsCards[0].includes("Virginia State Route 7") && tysonsCards[0].toUpperCase().includes("THIS STREET"));
+  check("Tysons tells the town's history", tysonsCards.some((t) => t.includes("Peach Grove") && t.toUpperCase().includes("THIS TOWN")));
+  check("header shows the street over the town", (await page.getByTestId("place-label").innerText()) === "Leesburg Pike" && (await page.getByText("Tysons, Virginia").first().isVisible()));
   const tysonsImages = await imagesLoaded(page);
   check("Tysons photos load", tysonsImages.ok === tysonsImages.total, `${tysonsImages.ok}/${tysonsImages.total}`);
   await page.waitForTimeout(400);

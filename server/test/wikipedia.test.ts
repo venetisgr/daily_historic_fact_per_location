@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NominatimGeocoder, placeFromNominatim } from "../src/gather/geocode.js";
-import { historyExcerpt, stripDirectionals, WikipediaGatherer } from "../src/gather/wikipedia.js";
+import { historyExcerpt, splitTitle, WikipediaGatherer } from "../src/gather/wikipedia.js";
+import type { FetchLike } from "../src/types.js";
 import { rankAndTrim } from "../src/rank.js";
 import { loadFixture, replayFetch } from "./helpers.js";
 
@@ -38,18 +39,148 @@ describe("reference location: Constitution Ave NW", () => {
 });
 
 describe("reference location: Tysons", () => {
-  it("falls back to the town's history when the street has no article", async () => {
+  it("finds the street under the title it redirects to, and still tells the town's story", async () => {
     const { sources } = await sourcesFor("tysons");
-    expect(sources.some((s) => s.scope === "street")).toBe(false);
-    expect(sources[0]).toMatchObject({ title: "Tysons, Virginia", scope: "city", origin: "named" });
-    expect(sources[0]!.text).toContain("quiet rural intersection");
-    expect(sources[0]!.text).toContain("Peach Grove");
+    // "Leesburg Pike" is an alias of this article, which names Tysons in its text.
+    expect(sources[0]).toMatchObject({ title: "Virginia State Route 7", scope: "street", origin: "named" });
+    expect(sources[1]).toMatchObject({ title: "Tysons, Virginia", scope: "city", origin: "named" });
+    expect(sources[1]!.text).toContain("quiet rural intersection");
+    expect(sources[1]!.text).toContain("Peach Grove");
+  });
+
+  it("does not offer a route shield as a photo", async () => {
+    const { sources } = await sourcesFor("tysons");
+    expect(sources.find((s) => s.title === "Virginia State Route 7")!.images).toEqual([]);
+    expect(sources.find((s) => s.title === "Tysons, Virginia")!.images).toHaveLength(1);
   });
 
   it("does not mistake the town article for the street's article", async () => {
     const { sources } = await sourcesFor("tysons");
     expect(sources.filter((s) => s.title === "Tysons, Virginia")).toHaveLength(1);
+    expect(sources.find((s) => s.title === "Tysons, Virginia")!.scope).toBe("city");
   });
+});
+
+/** A tiny fake of the MediaWiki API: search hits, exact-title lookups and page text. */
+function fakeWiki(opts: {
+  search?: Array<{ pageid: number; title: string; coordinates?: [number, number]; disambiguation?: boolean }>;
+  titles?: Array<{ pageid: number; title: string; coordinates?: [number, number] }>;
+  text?: Record<number, string>;
+}): { fetch: FetchLike; calls: string[] } {
+  const calls: string[] = [];
+  const page = (p: { pageid: number; title: string; coordinates?: [number, number]; disambiguation?: boolean }, index?: number) => ({
+    pageid: p.pageid,
+    title: p.title,
+    ...(index !== undefined ? { index } : {}),
+    ...(p.coordinates ? { coordinates: [{ lat: p.coordinates[0], lon: p.coordinates[1] }] } : {}),
+    ...(p.disambiguation ? { pageprops: { disambiguation: "" } } : {}),
+  });
+  const fetch: FetchLike = async (url) => {
+    const q = new URL(url).searchParams;
+    let pages: unknown[] = [];
+    if (q.get("generator") === "search") {
+      calls.push(`search:${q.get("gsrsearch")}`);
+      pages = (opts.search ?? []).map((p, i) => page(p, i + 1));
+    } else if (q.get("titles")) {
+      calls.push(`titles:${q.get("titles")}`);
+      pages = (opts.titles ?? []).map((p) => page(p));
+    } else if (q.get("pageids")) {
+      calls.push(`page:${q.get("pageids")}`);
+      const id = Number(q.get("pageids"));
+      pages = [{ pageid: id, title: "x", extract: opts.text?.[id] ?? "Some text about the place. ".repeat(10) }];
+    }
+    return new Response(JSON.stringify({ query: { pages } }), { status: 200 });
+  };
+  return { fetch, calls };
+}
+
+const HERE = { lat: 38.9, lon: -77.03 };
+const DC = { city: "Washington", region: "District of Columbia" };
+const lookup = (wiki: { fetch: FetchLike }, names: string[], scope: "street" | "neighborhood" | "city", place = DC, tryExactTitle = scope === "street") =>
+  new WikipediaGatherer({ userAgent: "test", fetch: wiki.fetch }).article({
+    names,
+    context: place.city,
+    point: HERE,
+    maxDistanceM: 25_000,
+    scope,
+    place,
+    tryExactTitle,
+  });
+
+describe("matching a place name to its article", () => {
+  it("rejects titles that merely contain the name", async () => {
+    const wiki = fakeWiki({ search: [{ pageid: 1, title: "State Street Historic District", coordinates: [38.9, -77.03] }] });
+    expect(await lookup(wiki, ["E Street"], "street")).toBeNull();
+    const uni = fakeWiki({ search: [{ pageid: 2, title: "Georgetown University", coordinates: [38.9, -77.07] }] });
+    expect(await lookup(uni, ["Georgetown"], "neighborhood")).toBeNull();
+  });
+
+  it("accepts the name with a qualifier, when geotagged nearby", async () => {
+    const wiki = fakeWiki({ search: [{ pageid: 3, title: "Georgetown (Washington, D.C.)", coordinates: [38.905, -77.065] }] });
+    expect(await lookup(wiki, ["Georgetown"], "neighborhood")).toMatchObject({ scope: "neighborhood", key: "enwiki:3" });
+  });
+
+  it("rejects the right name in the wrong place", async () => {
+    const far = fakeWiki({ search: [{ pageid: 4, title: "Main Street (Houston)", coordinates: [29.76, -95.36] }] });
+    expect(await lookup(far, ["Main Street"], "street", DC, false)).toBeNull();
+  });
+
+  it("without coordinates, needs the qualifier to name this place as a whole word", async () => {
+    const generic = fakeWiki({ search: [{ pageid: 5, title: "Main Street" }] });
+    expect(await lookup(generic, ["Main Street"], "street", DC, false)).toBeNull();
+
+    const vancouver = fakeWiki({ search: [{ pageid: 6, title: "Main Street (Vancouver)" }] });
+    expect(await lookup(vancouver, ["Main Street"], "street", { city: "Vienna", region: "VA" }, false)).toBeNull();
+
+    const local = fakeWiki({ search: [{ pageid: 7, title: "7th Street (Washington, D.C.)" }] });
+    expect(await lookup(local, ["7th Street"], "street", DC, false)).toMatchObject({ key: "enwiki:7" });
+  });
+
+  it("skips disambiguation pages", async () => {
+    const wiki = fakeWiki({ search: [{ pageid: 8, title: "Constitution Avenue", coordinates: [38.9, -77.03], disambiguation: true }] });
+    expect(await lookup(wiki, ["Constitution Avenue"], "street", DC, false)).toBeNull();
+  });
+
+  it("makes no request for a name it cannot spell in Latin letters", async () => {
+    const wiki = fakeWiki({ search: [{ pageid: 9, title: "Moscow", coordinates: [38.9, -77.03] }] });
+    expect(await lookup(wiki, ["Тверская улица"], "street")).toBeNull();
+    expect(wiki.calls).toEqual([]);
+  });
+
+  it("folds accents when comparing", async () => {
+    const wiki = fakeWiki({ search: [{ pageid: 10, title: "Zurich", coordinates: [38.9, -77.03] }] });
+    expect(await lookup(wiki, ["Zürich"], "city")).toMatchObject({ key: "enwiki:10" });
+  });
+
+  it("follows a redirect only when the target's text mentions this town", async () => {
+    const alias = { titles: [{ pageid: 11, title: "State Route 7" }] };
+    const mentions = fakeWiki({ ...alias, text: { 11: "The route passes through Washington and continues west. ".repeat(5) } });
+    expect(await lookup(mentions, ["Leesburg Pike"], "street")).toMatchObject({ scope: "street", key: "enwiki:11" });
+
+    const elsewhere = fakeWiki({ ...alias, text: { 11: "The route passes through Springfield and continues west. ".repeat(5) } });
+    expect(await lookup(elsewhere, ["Leesburg Pike"], "street")).toBeNull();
+  });
+
+  it("does not treat an exact-title hit with no coordinates as proof", async () => {
+    // "Main Street" exists as a general article; it is not this Main Street.
+    const wiki = fakeWiki({ titles: [{ pageid: 12, title: "Main Street" }], text: { 12: "Washington has one. ".repeat(10) } });
+    expect(await lookup(wiki, ["Main Street"], "street")).toBeNull();
+  });
+
+  it("only streets try the exact-title lookup", async () => {
+    const wiki = fakeWiki({ titles: [{ pageid: 13, title: "Somewhere Else", coordinates: [38.9, -77.03] }] });
+    expect(await lookup(wiki, ["Foggy Bottom"], "neighborhood")).toBeNull();
+    expect(wiki.calls.some((c) => c.startsWith("titles:"))).toBe(false);
+  });
+});
+
+describe("splitTitle", () => {
+  it.each([
+    ["Tysons, Virginia", "tysons", "virginia"],
+    ["7th Street (Washington, D.C.)", "7th street", "washington d c"],
+    ["Constitution Avenue", "constitution avenue", ""],
+    ["Beacon Hill, Boston", "beacon hill", "boston"],
+  ])("%s", (title, core, qualifier) => expect(splitTitle(title)).toEqual({ core, qualifier }));
 });
 
 describe("historyExcerpt", () => {
@@ -87,16 +218,6 @@ describe("historyExcerpt", () => {
   it("respects the character budget", () => {
     expect(historyExcerpt(`${"A sentence. ".repeat(2000)}\n== History ==\n${"B sentence. ".repeat(2000)}`, 1000).length).toBeLessThanOrEqual(1000);
   });
-});
-
-describe("stripDirectionals", () => {
-  it.each([
-    ["Constitution Avenue Northwest", "Constitution Avenue"],
-    ["K Street NW", "K Street"],
-    ["North Capitol Street", "Capitol Street"],
-    ["West Street", "West Street"],
-    ["Leesburg Pike", "Leesburg Pike"],
-  ])("%s → %s", (input, expected) => expect(stripDirectionals(input)).toBe(expected));
 });
 
 describe("placeFromNominatim", () => {

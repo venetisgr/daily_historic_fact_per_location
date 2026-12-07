@@ -1,6 +1,7 @@
 import type { PlaceHint, Scope } from "@herebefore/shared";
 import { distanceM } from "../geo.js";
 import { politeJsonFetcher, type PoliteFetchOptions } from "../http.js";
+import { normalizeName, stripQuadrantSuffix } from "../place.js";
 import type { Gatherer, LatLon, Source, SourceImage } from "../types.js";
 
 const API = "https://en.wikipedia.org/w/api.php";
@@ -53,20 +54,20 @@ export class WikipediaGatherer implements Gatherer {
   }
 
   async gather(point: LatLon, place: PlaceHint): Promise<Source[]> {
-    const street = place.street ? stripDirectionals(place.street) : undefined;
     const cityish = place.city ?? place.county;
     const lookups: Array<Promise<Source | null>> = [];
 
-    if (street) {
-      lookups.push(this.article(joinQuery(street, cityish), point, 25_000, "street", street, place));
+    if (place.street) {
+      // "Constitution Avenue Northwest" is titled "Constitution Avenue"; try
+      // both spellings, shortest first for the search.
+      const names = [...new Set([stripQuadrantSuffix(place.street), place.street])];
+      lookups.push(this.article({ names, context: cityish, point, maxDistanceM: 25_000, scope: "street", place, tryExactTitle: true }));
     }
     if (place.neighborhood && place.neighborhood !== place.city) {
-      lookups.push(
-        this.article(joinQuery(place.neighborhood, cityish), point, 10_000, "neighborhood", place.neighborhood, place),
-      );
+      lookups.push(this.article({ names: [place.neighborhood], context: cityish, point, maxDistanceM: 10_000, scope: "neighborhood", place }));
     }
     if (place.city) {
-      lookups.push(this.article(joinQuery(place.city, place.region), point, 40_000, "city", place.city, place));
+      lookups.push(this.article({ names: [place.city, `${place.city} City`], context: place.region, point, maxDistanceM: 40_000, scope: "city", place }));
     }
 
     const [nearby, ...articles] = await Promise.all([this.nearby(point), ...lookups]);
@@ -107,55 +108,57 @@ export class WikipediaGatherer implements Gatherer {
 
   /**
    * Finds the article for a named place and returns its history, or null
-   * when no candidate can be tied to this place with confidence.
+   * when no candidate can be tied to this place with confidence. Returning
+   * nothing is always better than returning the wrong place's history.
    */
-  async article(
-    query: string,
-    point: LatLon,
-    maxDistanceM: number,
-    scope: Scope,
-    name: string,
-    place: PlaceHint = {},
-  ): Promise<Source | null> {
+  async article(q: ArticleQuery): Promise<Source | null> {
+    const wanted = new Set(q.names.map(normalizeName).filter(Boolean));
+    // Names with no Latin letters or digits cannot be matched to an English title.
+    if (wanted.size === 0) return null;
+    const context = [q.place.city, q.place.county, q.place.region]
+      .filter((v): v is string => !!v)
+      .map(normalizeName)
+      .filter((c) => c.length >= 3);
+
     const search = new URLSearchParams({
       action: "query",
       format: "json",
       formatversion: "2",
       generator: "search",
-      gsrsearch: query,
+      gsrsearch: joinQuery(q.names[0]!, q.context),
       gsrlimit: "5",
       prop: "coordinates|pageprops",
       colimit: "max",
       ppprop: "disambiguation",
     });
     const found = await this.getJson<WikiQuery>(`${API}?${search}`);
-    const candidates = (found.query?.pages ?? [])
-      .filter((p) => !p.missing && p.pageprops?.disambiguation === undefined)
-      .sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
+    const candidates = usable(found).sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
 
-    // The title has to name the place we asked about. Without this, a search
-    // for a street returns its town's article, which is close by and wrong.
-    const wanted = normalize(name);
-    const context = [place.city, place.county, place.region].filter(Boolean).map((v) => normalize(v!));
-    let chosen: { page: WikiPage; dist?: number } | undefined;
+    let chosen: Chosen | undefined;
     for (const page of candidates) {
-      const title = normalize(page.title);
-      if (!title.includes(wanted)) continue;
+      const { core, qualifier } = splitTitle(page.title);
+      // The title must be the name itself, optionally qualified:
+      // "Tysons, Virginia" or "7th Street (Washington, D.C.)". A looser match
+      // lets "E Street" become "State Street Historic District".
+      if (!wanted.has(core)) continue;
       const coord = page.coordinates?.[0];
       if (coord) {
-        const dist = distanceM(point, coord);
-        if (dist > maxDistanceM) continue;
+        const dist = distanceM(q.point, coord);
+        if (dist > q.maxDistanceM) continue;
         chosen = { page, dist };
         break;
       }
-      // No coordinates: accept only an exact title, or one qualified by the
-      // surrounding place, e.g. "7th Street (Washington, D.C.)".
-      const rest = title.replace(wanted, " ").trim();
-      if (rest === "" || context.some((c) => c && rest.includes(c))) {
+      // No coordinates: the qualifier has to place it here. A bare
+      // "Main Street" could be any Main Street.
+      if (context.some((c) => ` ${qualifier} `.includes(` ${c} `))) {
         chosen = { page };
         break;
       }
     }
+
+    // Roads often live under another title ("Leesburg Pike" redirects to
+    // "Virginia State Route 7"). Follow the redirect, then demand evidence.
+    if (!chosen && q.tryExactTitle) chosen = await this.viaRedirect(q, wanted);
     if (!chosen) return null;
 
     const full = new URLSearchParams({
@@ -174,14 +177,81 @@ export class WikipediaGatherer implements Gatherer {
     const page = data.query?.pages?.[0];
     if (!page?.extract) return null;
 
+    if (chosen.mustMention) {
+      const text = ` ${normalizeName(page.extract)} `;
+      const here = [q.place.city, q.place.neighborhood].filter((v): v is string => !!v).map(normalizeName);
+      if (!here.some((name) => name.length >= 3 && text.includes(` ${name} `))) return null;
+    }
+
     // A street article is about the street throughout; for a town we want
     // the history rather than demographics and transport.
     const text =
-      scope === "street"
-        ? clip(stripBoilerplateSections(page.extract), CHAR_LIMITS[scope])
-        : historyExcerpt(page.extract, CHAR_LIMITS[scope]);
-    return toSource(page, scope, "named", text, chosen.dist);
+      q.scope === "street"
+        ? clip(stripBoilerplateSections(page.extract), CHAR_LIMITS[q.scope])
+        : historyExcerpt(page.extract, CHAR_LIMITS[q.scope]);
+    return toSource(page, q.scope, "named", text, chosen.dist);
   }
+
+  /**
+   * Looks the name up as an exact title, following redirects. Only an alias
+   * counts (the target has a different title); it is accepted outright when
+   * geotagged nearby, and otherwise only if its text mentions this town.
+   */
+  private async viaRedirect(q: ArticleQuery, wanted: Set<string>): Promise<Chosen | undefined> {
+    const params = new URLSearchParams({
+      action: "query",
+      format: "json",
+      formatversion: "2",
+      titles: q.names.join("|"),
+      redirects: "1",
+      prop: "coordinates|pageprops",
+      colimit: "max",
+      ppprop: "disambiguation",
+    });
+    const found = await this.getJson<WikiQuery>(`${API}?${params}`);
+    for (const page of usable(found)) {
+      if (wanted.has(splitTitle(page.title).core)) continue;
+      const coord = page.coordinates?.[0];
+      const dist = coord ? distanceM(q.point, coord) : undefined;
+      if (dist !== undefined && dist <= q.maxDistanceM) return { page, dist };
+      return { page, mustMention: true };
+    }
+    return undefined;
+  }
+}
+
+interface ArticleQuery {
+  /** Acceptable spellings of the place's name; the first drives the search. */
+  names: string[];
+  /** Added to the search to disambiguate, e.g. the city for a street. */
+  context?: string;
+  point: LatLon;
+  maxDistanceM: number;
+  scope: Scope;
+  place: PlaceHint;
+  tryExactTitle?: boolean;
+}
+
+interface Chosen {
+  page: WikiPage;
+  dist?: number;
+  mustMention?: boolean;
+}
+
+function usable(result: WikiQuery): WikiPage[] {
+  return (result.query?.pages ?? []).filter(
+    (p) => !p.missing && p.pageid !== undefined && p.pageprops?.disambiguation === undefined,
+  );
+}
+
+/** "7th Street (Washington, D.C.)" → core "7th street", qualifier "washington d c". */
+export function splitTitle(title: string): { core: string; qualifier: string } {
+  const parens = [...title.matchAll(/\(([^)]*)\)/g)].map((m) => m[1] ?? "");
+  const bare = title.replace(/\s*\([^)]*\)/g, "");
+  const comma = bare.indexOf(",");
+  const core = comma === -1 ? bare : bare.slice(0, comma);
+  const after = comma === -1 ? "" : bare.slice(comma + 1);
+  return { core: normalizeName(core), qualifier: normalizeName([after, ...parens].join(" ")) };
 }
 
 function toSource(
@@ -193,7 +263,8 @@ function toSource(
 ): Source {
   const url = page.fullurl ?? `https://en.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`;
   const images: SourceImage[] = [];
-  if (page.thumbnail?.source && page.pageimage) {
+  // Vector lead images are route shields, flags, logos and locator maps, not photographs.
+  if (page.thumbnail?.source && page.pageimage && !/\.svg$/i.test(page.pageimage)) {
     images.push({
       id: "",
       url: page.original?.source ?? page.thumbnail.source,
@@ -294,23 +365,6 @@ export function clip(text: string, maxChars: number): string {
   return (end > maxChars * 0.6 ? cut.slice(0, end + 1) : cut).trim();
 }
 
-const DIRECTIONAL =
-  /\b(north|south|east|west|northeast|northwest|southeast|southwest|ne|nw|se|sw|n|s|e|w)\b\.?/gi;
-
-/** "Constitution Avenue Northwest" → "Constitution Avenue". */
-export function stripDirectionals(street: string): string {
-  const words = street.trim().split(/\s+/);
-  const isDir = (w: string | undefined) => !!w && new RegExp(`^${DIRECTIONAL.source}$`, "i").test(w);
-  // Only trim the ends, and never down to a single word ("West Street" stays).
-  while (words.length > 2 && isDir(words[words.length - 1])) words.pop();
-  while (words.length > 2 && isDir(words[0])) words.shift();
-  return words.join(" ");
-}
-
 function joinQuery(name: string, context?: string): string {
   return context && !name.includes(context) ? `${name} ${context}` : name;
-}
-
-function normalize(s: string): string {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }

@@ -16,11 +16,16 @@
 - Do instead: set `ANTHROPIC_WORKSPACE_ID` in `server/.dev.vars`; the client passes it as a default header.
 
 ## Search hits near the point are not automatically the article you asked for
-- What happened: searching "Leesburg Pike Tysons" returned the town article "Tysons, Virginia" second; it was geotagged 120 m away, so the first matcher accepted it as the street's article.
-- Why it mattered: the storyteller would have been told the town's history was the street's history.
-- Do instead: a named lookup accepts a candidate only if its title contains the name being looked up (`WikipediaGatherer.article`). Roads known under a route number (Leesburg Pike is Virginia State Route 7) are therefore missed for now; resolving redirects is Phase 2 work.
+- What happened: searching "Leesburg Pike Tysons" returned the town article "Tysons, Virginia", geotagged 120 m away, and the first matcher accepted it as the street. A substring title check was then also too loose: "E Street" matched "State Street Historic District", and stripping a leading direction turned "West Virginia Avenue" into "Virginia Avenue" (found by independent review).
+- Why it mattered: the storyteller would be handed another place's history, and the grounding gate cannot catch that because the note really does match its source.
+- Do instead: the title's core must equal the name (`splitTitle`), only trailing quadrant suffixes are stripped, and no-coordinate candidates need the place named in their qualifier. Aliases ("Leesburg Pike" → "Virginia State Route 7") come only through the redirect lookup with its own evidence check. When unsure, return nothing.
 
 ## A dense downtown returns enough nearby articles to bury the street
 - What happened: on Constitution Ave, 14 geotagged buildings within 250 m filled the source list and the street and city articles were cut.
 - Why it mattered: the app's core promise is the street's own story first.
 - Do instead: `rankAndTrim` places named articles first unconditionally and caps nearby ones (8).
+
+## Phones and encyclopedias spell places differently
+- What happened: iOS returns "Chain Bridge Rd" and "VA"; Wikipedia titles say "Chain Bridge Road" and "Virginia". The web path (Nominatim) never showed this, so it would only have failed on a real iPhone.
+- Why it mattered: the street lookup silently returns nothing and the app's main promise quietly degrades.
+- Do instead: every place hint goes through `normalizePlace` (street-type and US state expansion) before any lookup. This is from reading expo-location's iOS source, not from a device; confirm on the first Expo Go run.

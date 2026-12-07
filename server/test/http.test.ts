@@ -46,21 +46,42 @@ describe("politeJsonFetcher", () => {
     await expect(get("https://example.org/")).rejects.toBeInstanceOf(SourceUnavailableError);
   });
 
-  it("never runs more requests at once than its limit", async () => {
+  it("never runs more requests at once than its limit, even when several finish together", async () => {
     let active = 0;
     let peak = 0;
+    const finish: Array<() => void> = [];
     const get = politeJsonFetcher({
       source: "Wikipedia",
       userAgent: "x",
       concurrency: 2,
       fetch: async () => {
         peak = Math.max(peak, ++active);
-        await new Promise((r) => setTimeout(r, 5));
+        await new Promise<void>((r) => finish.push(r));
         active--;
         return ok();
       },
     });
-    await Promise.all(Array.from({ length: 6 }, (_, i) => get(`https://example.org/${i}`)));
+    const all = Promise.all(Array.from({ length: 7 }, (_, i) => get(`https://example.org/${i}`)));
+    for (let round = 0; round < 10; round++) {
+      await new Promise((r) => setTimeout(r, 2));
+      // Release everything in flight in the same tick, then queue another.
+      finish.splice(0).forEach((done) => done());
+    }
+    await all;
     expect(peak).toBe(2);
+  });
+
+  it("reports a dropped connection or a non-JSON body as the source being unavailable", async () => {
+    const dropped = politeJsonFetcher({ source: "Wikipedia", userAgent: "x", fetch: async () => { throw new TypeError("fetch failed"); } });
+    await expect(dropped("https://example.org/")).rejects.toMatchObject({ name: "SourceUnavailableError", source: "Wikipedia" });
+    const html = politeJsonFetcher({ source: "Wikipedia", userAgent: "x", fetch: async () => new Response("<html>oops</html>", { status: 200 }) });
+    await expect(html("https://example.org/")).rejects.toBeInstanceOf(SourceUnavailableError);
+  });
+
+  it("puts a time limit on each request", async () => {
+    let signal: AbortSignal | undefined;
+    const get = politeJsonFetcher({ source: "Wikipedia", userAgent: "x", timeoutMs: 1234, fetch: async (_u, init) => { signal = init?.signal ?? undefined; return ok(); } });
+    await get("https://example.org/");
+    expect(signal).toBeInstanceOf(AbortSignal);
   });
 });

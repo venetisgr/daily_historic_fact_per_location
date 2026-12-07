@@ -15,18 +15,26 @@ export class NotesError extends Error {
   }
 }
 
-export async function fetchNotes(request: NotesRequest, signal?: AbortSignal): Promise<NotesResponse> {
+const REQUEST_TIMEOUT_MS = 45_000;
+
+export async function fetchNotes(request: NotesRequest): Promise<NotesResponse> {
+  // AbortSignal.timeout is not available in every React Native runtime.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   let res: Response;
   try {
     res = await fetch(`${API_URL}/v1/notes`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(request),
-      signal,
+      signal: controller.signal,
     });
-  } catch (error) {
-    if (signal?.aborted) throw error;
-    throw new NotesError("Can't reach the history service. Check your connection and try again.", "network");
+  } catch {
+    throw controller.signal.aborted
+      ? new NotesError("That took too long. Try again in a moment.", "timeout")
+      : new NotesError("Can't reach the history service. Check your connection and try again.", "network");
+  } finally {
+    clearTimeout(timer);
   }
 
   const body: unknown = await res.json().catch(() => null);
