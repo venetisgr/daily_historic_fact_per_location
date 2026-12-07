@@ -8,7 +8,7 @@ this session and into the backend's secret store.
 
 | # | What | Why | How |
 |---|---|---|---|
-| 1 | **Anthropic workspace ID** ⬅ needed now | The key supplied on 2026-12-07 is not tied to one workspace, so the API rejects every call until a workspace ID (`wrkspc_...`) is sent with it. | In the Anthropic Console, open the Workspaces page, pick the workspace to bill, and copy its ID. A workspace ID is not a secret, so it can be pasted in chat. Alternatively create a new API key inside a workspace. |
+| 1 | ~~Anthropic workspace ID~~ received 2026-12-07 | | Stored in `server/.dev.vars` (git-ignored). |
 | 2 | ~~Model choice~~ decided | | Claude Haiku 5.5 for now (cheapest). Revisit with the Phase 2 evaluation. |
 | 3 | **Wikimedia API token** (not blocking) | Anonymous Wikipedia calls from shared cloud addresses are throttled at times. Development works without it; public traffic should not rely on that. | Free: create an account at api.wikimedia.org and make a personal API token. Supplied through the secure form. |
 | 4 | **Rotate the Anthropic key before launch** | The key was pasted into chat, so it lives in this conversation's history. | Create a fresh key in the console when the backend is deployed, store it only as a backend secret, and delete the old one. |

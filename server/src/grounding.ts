@@ -19,6 +19,7 @@ const SCOPE_ORDER = Object.fromEntries(SCOPES.map((s, i) => [s, i])) as Record<S
 export async function groundNotes(drafts: DraftNote[], sources: Source[]): Promise<GroundingResult> {
   const byId = new Map(sources.map((s) => [s.id, s]));
   const notes: Note[] = [];
+  const rank = new Map<Note, number>();
   const dropped: GroundingResult["dropped"] = [];
   const seenTitles = new Set<string>();
 
@@ -64,7 +65,7 @@ export async function groundNotes(drafts: DraftNote[], sources: Source[]): Promi
     const scope = SCOPE_ORDER[draft.scope] < SCOPE_ORDER[mostLocal] ? mostLocal : draft.scope;
 
     seenTitles.add(titleKey);
-    notes.push({
+    const note: Note = {
       id: await noteId(cited[0]!.url, titleKey),
       title,
       body,
@@ -82,8 +83,18 @@ export async function groundNotes(drafts: DraftNote[], sources: Source[]): Promi
             },
           }
         : {}),
-    });
+    };
+    // The story of the street or town the person is in leads; landmarks that
+    // merely happen to be close follow, in the order they were written.
+    const named = cited.filter((s) => s.origin === "named");
+    const place = named.length ? Math.min(...named.map((s) => SCOPE_ORDER[s.scope])) : SCOPES.length;
+    // A note with no period attached is usually a present-day description;
+    // it should never be the first thing a person reads.
+    const undated = /^undated$/i.test(note.era) ? 100 : 0;
+    rank.set(note, place + undated);
+    notes.push(note);
   }
+  notes.sort((a, b) => rank.get(a)! - rank.get(b)!);
   return { notes, dropped };
 }
 

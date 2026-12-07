@@ -1,10 +1,13 @@
 /**
  * Builds a self-contained click-through preview (preview/index.html + photos)
  * from the recorded reference locations, for sharing before anything is
- * deployed. Text is the verbatim-excerpt stand-in, not AI-written notes.
+ * deployed. Notes are written by Claude when server/.dev.vars has a key
+ * (a real API call per place); otherwise they are verbatim excerpts.
  * Run from server/: `npx tsx scripts/build-preview.ts`
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { DEFAULT_MODEL } from "../src/config.js";
+import { ClaudeStoryteller } from "../src/storyteller.js";
 import type { NotesResponse } from "@herebefore/shared";
 import { ExcerptStoryteller } from "../src/excerpt-storyteller.js";
 import { NominatimGeocoder } from "../src/gather/geocode.js";
@@ -17,7 +20,26 @@ const PLACES = [
   { key: "tysons", chip: "Tysons, VA" },
 ];
 const out = new URL("../../preview/", import.meta.url).pathname;
+rmSync(`${out}img`, { recursive: true, force: true });
 mkdirSync(`${out}img`, { recursive: true });
+
+const vars: Record<string, string> = {};
+try {
+  for (const line of readFileSync(new URL("../.dev.vars", import.meta.url), "utf8").split("\n")) {
+    const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
+    if (m) vars[m[1]!] = m[2]!;
+  }
+} catch {
+  // No local secrets: fall back to excerpts.
+}
+const written = !!vars.ANTHROPIC_API_KEY;
+const storyteller = written
+  ? new ClaudeStoryteller({
+      apiKey: vars.ANTHROPIC_API_KEY!,
+      workspaceId: vars.ANTHROPIC_WORKSPACE_ID || undefined,
+      model: vars.STORYTELLER_MODEL || DEFAULT_MODEL,
+    })
+  : new ExcerptStoryteller();
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const SCOPE: Record<string, string> = { spot: "Right here", street: "This street", neighborhood: "Nearby", city: "This town", region: "This region" };
@@ -46,7 +68,7 @@ for (const [i, p] of PLACES.entries()) {
   const data: NotesResponse = await notesForLocation(fixture.point, {
     geocoder: new NominatimGeocoder({ userAgent: "preview", fetch: fetchReplay }),
     gatherers: [new WikipediaGatherer({ userAgent: "preview", fetch: fetchReplay })],
-    storyteller: new ExcerptStoryteller(),
+    storyteller,
   });
   const names = [data.place.street, data.place.neighborhood, data.place.city, data.place.region].filter(
     (v, n, all): v is string => !!v && all.indexOf(v) === n,
@@ -130,12 +152,16 @@ const html = `<!DOCTYPE html>
 <body>
 <main>
   <p class="brand">HERE BEFORE</p>
-  <p class="notice"><strong>Preview with recorded data.</strong> The real app uses your location. Here you can switch between two saved places. The text is quoted from Wikipedia for now; in the app each note becomes a short story written from these sources.</p>
+  <p class="notice"><strong>Preview with two saved places.</strong> The real app uses your location; here you switch places with the buttons. ${
+    written
+      ? "These notes were written by AI from the linked sources, exactly as the app does it."
+      : "The text is quoted from Wikipedia for now; in the app each note becomes a short story written from these sources."
+  }</p>
   <div class="chips" role="group" aria-label="Choose a place">
     ${PLACES.map((p, i) => `<button type="button" id="chip-${p.key}" data-place="${p.key}" aria-pressed="${i === 0}">${esc(p.chip)}</button>`).join("\n    ")}
   </div>
   ${sections.join("\n")}
-  <p class="foot">Text from Wikipedia, available under CC BY-SA 4.0. Tap a source to read the full article. Photos from Wikimedia Commons; tap a photo credit for its author and license.</p>
+  <p class="foot">${written ? "Notes are written by AI from the linked sources. Tap a source to check it." : "Text from Wikipedia, available under CC BY-SA 4.0. Tap a source to read the full article."} Photos from Wikimedia Commons; tap a photo credit for its author and license.</p>
 </main>
 <script>
   document.querySelectorAll(".chips button").forEach(function (button) {

@@ -24,23 +24,23 @@ You are given the person's location and a set of sources, each with an id (S1, S
 What makes a good note:
 - It tells one specific, concrete thing about the place's past: what was here before, how a street or neighborhood came to be, an event that happened here, why something has its name, how the place changed.
 - It is 2 to 4 sentences of plain, vivid prose a curious passer-by would enjoy, leading with the most surprising or tangible fact. No preamble such as "Did you know".
-- It is about history. Skip present-day facts (current tenants, population figures, transit routes, rankings) unless they anchor a then-versus-now contrast.
+- It is about the past. Skip present-day facts (current tenants, population figures, transit routes, rankings) unless they anchor a then-versus-now contrast. If a source only describes what something is today, write nothing from it.
 
 Rules that are not negotiable:
 - Every fact, name, date and number must come from the sources you cite for that note. Do not add anything from your own knowledge, even if you are sure of it. If the sources do not say it, the note does not say it.
 - List in sourceIds exactly the sources the note's facts come from.
 - If the sources hold little or no history, write fewer notes, or none. An empty list is a correct answer; an invented note is not.
 
-Choosing and ordering:
-- Prefer the most local material: the exact spot first, then the street, then the neighborhood, then the city. A reader on a street with its own history wants that street's story before the city's.
+Choosing:
+- Prefer the most local material: the street the person is on and the exact spot first, then the neighborhood, then the city. A reader on a street with its own history wants that street's story more than the city's.
 - A source about a long road or a large area may cover places far from the reader. Use only the parts that concern where they are now.
 - Write up to 6 notes, each on a different fact. Do not split one fact across notes or repeat a fact.
 - Set scope to the level the note is really about: "spot" for something within a short walk of the given point, "street" for the street the person is on, "neighborhood", "city", or "region".
 
 Fields:
-- title: a short headline, at most 60 characters, no trailing period.
+- title: a short headline in sentence case, at most 60 characters, no trailing period.
 - era: the period the note covers as it appears in the sources, such as "1931", "1850s-1870s" or "19th century". Use "Undated" if the sources give no period.
-- imageId: the id of an image (I1, I2, ...) listed under one of the sources you cited, when that source's image fits the note; otherwise null.`;
+- imageId: each image listed under a source is that source's lead photo, normally a picture of its subject. Give it to the one note that is most about that subject, and use each image at most once. Set null when the note cites no source with an image, or the image is already used.`;
 
 export interface ClaudeStorytellerOptions {
   apiKey: string;
@@ -72,7 +72,7 @@ export class ClaudeStoryteller implements Storyteller {
         model: this.opts.model,
         max_tokens: 8000,
         system: SYSTEM_PROMPT,
-        output_config: { effort: this.opts.effort ?? "medium", format },
+        output_config: { effort: this.opts.effort ?? "low", format },
         messages: [{ role: "user", content: buildUserMessage(place, sources) }],
       });
     } catch (error) {

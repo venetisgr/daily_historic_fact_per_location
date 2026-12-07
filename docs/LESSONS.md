@@ -29,3 +29,8 @@
 - What happened: iOS returns "Chain Bridge Rd" and "VA"; Wikipedia titles say "Chain Bridge Road" and "Virginia". The web path (Nominatim) never showed this, so it would only have failed on a real iPhone.
 - Why it mattered: the street lookup silently returns nothing and the app's main promise quietly degrades.
 - Do instead: every place hint goes through `normalizePlace` (street-type and US state expansion) before any lookup. This is from reading expo-location's iOS source, not from a device; confirm on the first Expo Go run.
+
+## The year check cannot catch facts the model adds from memory
+- What happened: at low effort Haiku titled a note "A cold war microwave tower" from a 219-character stub that only said "classified military microwave tower". No year was involved, so the gate passed it. Separately, the gate correctly dropped a note saying "2016" where the source said "the next summer" after November 2015.
+- Why it mattered: the gate proves provenance and dates, not meaning. Thin sources are where padding from memory happens.
+- Do instead: keep stubs away from the storyteller (`MIN_NEARBY_CHARS`), and build the Phase 2 evaluation set with a judge model before trusting any prompt, effort or model change. Consider an online verifier pass if the evaluation shows a real rate of unsourced claims.

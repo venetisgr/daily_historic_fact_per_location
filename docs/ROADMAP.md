@@ -35,7 +35,7 @@ real history notes with source links.
 **Progress (2026-12-07)**
 - ✅ Server pipeline, app screen, shared types; tests and a browser smoke test pass.
 - ✅ Wikipedia access works from the server without a token (throttled at times; token still advised before launch).
-- ⬜ Claude-written notes: waiting on a workspace ID for the API key.
+- ✅ Claude-written notes work for both reference places and for a live unrecorded place (about 4 to 6 seconds each).
 - ⬜ Deployed backend and web preview: waiting on a Cloudflare account.
 - ⬜ Expo Go on an iPhone.
 

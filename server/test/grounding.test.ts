@@ -111,6 +111,20 @@ describe("groundNotes", () => {
     expect(dropped.map((d) => d.reason)).toEqual(["duplicate title", "empty or too short"]);
   });
 
+  it("leads with the street's story, then the town's, then nearby landmarks; undated notes go last", async () => {
+    const nearby: Source = { ...sources[0]!, id: "S3", key: "c", scope: "spot", origin: "nearby", title: "A statue", url: "https://en.wikipedia.org/wiki/A_statue", text: "The statue was dedicated in 1948 after years of fundraising.", images: [] };
+    const { notes } = await groundNotes(
+      [
+        draft({ title: "Statue", body: "The statue was dedicated in 1948 after years of fundraising.", era: "1948", scope: "spot", sourceIds: ["S3"] }),
+        draft({ title: "Street today", body: "The avenue was originally known as B Street and is a major road.", era: "Undated", sourceIds: ["S1"] }),
+        draft({ title: "Town", body: "As recently as the 1950s this was a quiet rural intersection.", era: "1950s", scope: "city", sourceIds: ["S2"] }),
+        draft({ title: "Street", sourceIds: ["S1"] }),
+      ],
+      [...sources, nearby],
+    );
+    expect(notes.map((n) => n.title)).toEqual(["Street", "Town", "Statue", "Street today"]);
+  });
+
   it("gives the same note the same id every time", async () => {
     const a = await groundNotes([draft({})], sources);
     const b = await groundNotes([draft({})], sources);

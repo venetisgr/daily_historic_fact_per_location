@@ -10,7 +10,7 @@ const src = (over: Partial<Source>): Source => ({
   title: "T",
   url: "https://example.org/t",
   publisher: "Wikipedia",
-  text: "x".repeat(200),
+  text: "x".repeat(500),
   images: [],
   ...over,
 });
@@ -36,6 +36,14 @@ describe("rankAndTrim", () => {
     expect(out).toHaveLength(1);
     expect(out[0]).toMatchObject({ scope: "city", origin: "named", distanceM: 120 });
     expect(out[0]!.text).toContain("history");
+  });
+
+  it("leaves out nearby stubs but keeps a short named article", () => {
+    const out = rankAndTrim([
+      src({ title: "Stub tower", text: "It is a tower. ".repeat(15), distanceM: 5 }),
+      src({ title: "Hamlet", scope: "city", origin: "named", text: "A hamlet founded in 1801 by millers. ".repeat(4) }),
+    ]);
+    expect(out.map((s) => s.title)).toEqual(["Hamlet"]);
   });
 
   it("assigns sequential source and image ids", () => {

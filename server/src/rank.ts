@@ -3,6 +3,8 @@ import type { Source } from "./types.js";
 
 const SCOPE_ORDER = Object.fromEntries(SCOPES.map((s, i) => [s, i])) as Record<Scope, number>;
 
+const MIN_NEARBY_CHARS = 400;
+
 export interface RankOptions {
   /** Total characters of source text handed to the storyteller. */
   maxChars?: number;
@@ -42,12 +44,14 @@ export function rankAndTrim(sources: Source[], opts: RankOptions = {}): Source[]
     });
   }
 
-  const usable = [...byKey.values()].filter((s) => s.text.trim().length >= 80);
-  const named = usable
-    .filter((s) => s.origin === "named")
+  const all = [...byKey.values()];
+  const named = all
+    .filter((s) => s.origin === "named" && s.text.trim().length >= 80)
     .sort((a, b) => SCOPE_ORDER[a.scope] - SCOPE_ORDER[b.scope]);
-  const nearby = usable
-    .filter((s) => s.origin === "nearby")
+  // A two-sentence stub ("X is a tower in Y") holds no history, and thin
+  // sources are where a storyteller is most tempted to fill in from memory.
+  const nearby = all
+    .filter((s) => s.origin === "nearby" && s.text.trim().length >= MIN_NEARBY_CHARS)
     .sort((a, b) => (a.distanceM ?? Number.MAX_SAFE_INTEGER) - (b.distanceM ?? Number.MAX_SAFE_INTEGER))
     .slice(0, maxNearby);
 
