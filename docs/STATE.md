@@ -6,7 +6,7 @@ deployment (needs a Cloudflare account) and a run on a real iPhone.
 
 ## Verified so far (2026-12-07)
 - `npm test`: 87 server tests pass (unit, fixture replay, stubbed Claude replies). `npm run typecheck`: clean.
-- `app/e2e/smoke.mjs`: web build in headless Chromium at iPhone size with mocked GPS, 15 checks pass.
+- `app/e2e/smoke.mjs`: web build in headless Chromium at iPhone size with mocked GPS, 15 checks pass (re-run after the ordering change).
 - `npx expo-doctor`: 20/20. `npx expo export --platform ios` bundles.
 - `npx wrangler deploy --dry-run` bundles the Worker (345 KB gzipped). Not deployed.
 - Live server run against real Wikipedia + Nominatim for an unrecorded place (Beacon St, Boston) with `STORYTELLER=excerpt`: street, neighborhood and city articles all resolved (run before the matcher was tightened; the recorded locations were re-recorded live afterwards).
