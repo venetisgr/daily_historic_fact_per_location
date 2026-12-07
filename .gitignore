@@ -9,3 +9,4 @@ dist/
 web-build/
 *.log
 .DS_Store
+preview/

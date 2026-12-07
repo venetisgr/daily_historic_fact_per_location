@@ -14,6 +14,9 @@ account to deploy.
 - Real Claude call reaches the API and fails only on the missing workspace header (surfaces as HTTP 502 `storyteller_unavailable`).
 - Independent review done; all nine findings addressed, each with a test where the code is testable offline.
 
+## Shareable preview
+A static click-through page built by `server/scripts/build-preview.ts` (recorded data for the two reference places, excerpt text, no live location) is published as the artifact "Here Before Preview", slug `564e547b-1c3a-4d68-8dfc-e04b6cbc0da9`. Rebuild and republish it when the look changes; retire it once the hosted preview exists.
+
 ## Not yet verified
 - Notes actually written by Claude (prompt quality, structured output round-trip).
 - The app on a real iPhone in Expo Go (native geocoder path and its abbreviations, safe areas, re-locating when the app comes back to the foreground).
