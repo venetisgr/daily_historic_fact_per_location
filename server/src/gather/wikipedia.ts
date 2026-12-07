@@ -183,12 +183,20 @@ export class WikipediaGatherer implements Gatherer {
       if (!here.some((name) => name.length >= 3 && text.includes(` ${name} `))) return null;
     }
 
-    // A street article is about the street throughout; for a town we want
-    // the history rather than demographics and transport.
-    const text =
-      q.scope === "street"
-        ? clip(stripBoilerplateSections(page.extract), CHAR_LIMITS[q.scope])
-        : historyExcerpt(page.extract, CHAR_LIMITS[q.scope]);
+    let text: string;
+    if (chosen.alias) {
+      // The name led to a broader article (a whole state route). Only its
+      // history is of use; a route description yields present-day trivia
+      // about places far from the reader, so without history we pass.
+      text = historyExcerpt(page.extract, CHAR_LIMITS[q.scope], { requireHistory: true });
+      if (!text) return null;
+    } else if (q.scope === "street") {
+      // A street's own article is about the street throughout.
+      text = clip(stripBoilerplateSections(page.extract), CHAR_LIMITS[q.scope]);
+    } else {
+      // For a town we want the history rather than demographics and transport.
+      text = historyExcerpt(page.extract, CHAR_LIMITS[q.scope]);
+    }
     return toSource(page, q.scope, "named", text, chosen.dist);
   }
 
@@ -213,8 +221,8 @@ export class WikipediaGatherer implements Gatherer {
       if (wanted.has(splitTitle(page.title).core)) continue;
       const coord = page.coordinates?.[0];
       const dist = coord ? distanceM(q.point, coord) : undefined;
-      if (dist !== undefined && dist <= q.maxDistanceM) return { page, dist };
-      return { page, mustMention: true };
+      if (dist !== undefined && dist <= q.maxDistanceM) return { page, dist, alias: true };
+      return { page, mustMention: true, alias: true };
     }
     return undefined;
   }
@@ -236,6 +244,8 @@ interface Chosen {
   page: WikiPage;
   dist?: number;
   mustMention?: boolean;
+  /** Reached through a redirect: the article is about something broader than the name. */
+  alias?: boolean;
 }
 
 function usable(result: WikiQuery): WikiPage[] {
@@ -288,6 +298,8 @@ function toSource(
 
 const HISTORY_HEADING =
   /histor|origin|early|founding|settlement|development|construction|etymolog|naming|name|background|century|past|heritage|growth/i;
+/** For articles broader than the place asked about, only an outright history section counts. */
+const STRICT_HISTORY_HEADING = /^(early )?histor|^origins?\b/i;
 const SKIP_HEADING =
   /^(see also|references|notes|external links|further reading|bibliography|sources|citations|footnotes|gallery)$/i;
 
@@ -332,9 +344,10 @@ export function stripBoilerplateSections(extract: string): string {
 
 /**
  * The lead paragraph plus every history-flavoured section (and its
- * subsections). Falls back to the start of the article when it has none.
+ * subsections). Falls back to the start of the article when it has none,
+ * or to nothing when `requireHistory` is set.
  */
-export function historyExcerpt(extract: string, maxChars: number): string {
+export function historyExcerpt(extract: string, maxChars: number, opts: { requireHistory?: boolean } = {}): string {
   const sections = splitSections(extract);
   const lead = sections[0]?.body.trim() ?? "";
   const picked: string[] = [];
@@ -346,12 +359,12 @@ export function historyExcerpt(extract: string, maxChars: number): string {
     }
     inside = 0;
     if (SKIP_HEADING.test(s.heading)) continue;
-    if (HISTORY_HEADING.test(s.heading)) {
+    if ((opts.requireHistory ? STRICT_HISTORY_HEADING : HISTORY_HEADING).test(s.heading)) {
       inside = s.level;
       picked.push(s.body.trim() ? `${s.heading}\n${s.body.trim()}` : s.heading);
     }
   }
-  if (picked.length === 0) return clip(stripBoilerplateSections(extract), maxChars);
+  if (picked.length === 0) return opts.requireHistory ? "" : clip(stripBoilerplateSections(extract), maxChars);
   const leadBudget = Math.min(900, Math.floor(maxChars / 4));
   return clip(`${clip(lead, leadBudget)}\n\n${picked.join("\n\n")}`, maxChars);
 }

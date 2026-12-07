@@ -34,3 +34,13 @@
 - What happened: at low effort Haiku titled a note "A cold war microwave tower" from a 219-character stub that only said "classified military microwave tower". No year was involved, so the gate passed it. Separately, the gate correctly dropped a note saying "2016" where the source said "the next summer" after November 2015.
 - Why it mattered: the gate proves provenance and dates, not meaning. Thin sources are where padding from memory happens.
 - Do instead: keep stubs away from the storyteller (`MIN_NEARBY_CHARS`), and build the Phase 2 evaluation set with a judge model before trusting any prompt, effort or model change. Consider an online verifier pass if the evaluation shows a real rate of unsourced claims.
+
+## Build the web app for the place it will be served from
+- What happened: the browser smoke test builds `app/dist` pointing at `http://localhost:8787`; deploying that same folder would have shipped a site that calls localhost.
+- Why it mattered: the page loads fine and only fails when it asks for notes, which is easy to miss.
+- Do instead: always deploy with `npm run deploy -w server`, which rebuilds with `EXPO_PUBLIC_API_URL=/` first. After deploying, load the live page in a browser rather than only curling the API.
+
+## A brand-new workers.dev address fails TLS for a minute or two
+- What happened: right after registering the subdomain and deploying, every request failed with a TLS handshake alert; it worked on the third try about a minute later.
+- Why it mattered: it looks like a broken deploy or a blocked host.
+- Do instead: wait and retry before changing anything.

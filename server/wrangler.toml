@@ -1,10 +1,21 @@
-name = "here-before-api"
+name = "here-before"
 main = "src/worker.ts"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
+# The web build of the app, served from the same address as the API.
+# Build it first: (cd ../app && EXPO_PUBLIC_API_URL=/ npx expo export --platform web)
+[assets]
+directory = "../app/dist"
+
 [vars]
 STORYTELLER_MODEL = "claude-haiku-5-5"
+# Lookups allowed per day across everyone using the link.
+DAILY_LOOKUP_LIMIT = "500"
+
+[[kv_namespaces]]
+binding = "USAGE"
+id = "4e6ae0d351d142cf9ee636ca2847ce52"
 
 # Secrets (set with `wrangler secret put <NAME>`, never committed):
 #   ANTHROPIC_API_KEY, ANTHROPIC_WORKSPACE_ID (if the key is not workspace-scoped), WIKIMEDIA_TOKEN

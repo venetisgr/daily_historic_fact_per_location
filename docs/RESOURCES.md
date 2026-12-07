@@ -17,7 +17,7 @@ this session and into the backend's secret store.
 
 | # | What | Why | How |
 |---|---|---|---|
-| 5 | **Cloudflare account** (free tier) ⬅ needed for a shared live preview | Hosts the backend and the web preview you and a coworker open on your phones. | Sign up at cloudflare.com, then create an API token with Workers permissions. Alternative hosts are possible if you prefer one. |
+| 5 | ~~Cloudflare account~~ received 2026-12-07 | | Token kept in `.env.cloudflare` (git-ignored). It was pasted into chat, so rotate it before launch along with the Anthropic key. |
 | 6 | **Expo Go on your iPhone** | Runs the real app on your phone without a Mac. | Free from the App Store. It needs a development server your phone can reach: either a computer of yours running one command, or a cloud build (item 9). Phase 1 confirms which path suits you. |
 
 ## Needed for Phase 5

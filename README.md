@@ -4,6 +4,8 @@ An iPhone app that tells you the history of wherever you are standing: the
 street, the neighborhood, the town. Notes are written from real sources and
 link back to them. Working title; see `docs/` for the plan.
 
+**Live preview:** https://here-before.herebefore.workers.dev (open on a phone and allow location).
+
 ## Layout
 
 - `app/`: the Expo (React Native) app. Runs on iPhone and in a browser.
@@ -58,3 +60,16 @@ Browser test of the whole loop, offline, against recorded Wikipedia data:
 (cd server && npx tsx scripts/replay-server.ts) &
 (cd app && EXPO_PUBLIC_API_URL=http://localhost:8787 npx expo export --platform web && node e2e/smoke.mjs)
 ```
+
+## Deploy
+
+The app's web build and the API are served from one Cloudflare Worker.
+With `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set in your shell:
+
+```bash
+npm run deploy -w server
+```
+
+Secrets are set once with `npx wrangler secret put ANTHROPIC_API_KEY` (and
+`ANTHROPIC_WORKSPACE_ID` if the key needs one), run from `server/`. Lookups are
+capped per day by `DAILY_LOOKUP_LIMIT` in `server/wrangler.toml`.

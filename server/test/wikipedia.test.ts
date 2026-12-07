@@ -39,25 +39,25 @@ describe("reference location: Constitution Ave NW", () => {
 });
 
 describe("reference location: Tysons", () => {
-  it("finds the street under the title it redirects to, and still tells the town's story", async () => {
+  it("tells the town's story; the road's article has no history, so it is left out", async () => {
     const { sources } = await sourcesFor("tysons");
-    // "Leesburg Pike" is an alias of this article, which names Tysons in its text.
-    expect(sources[0]).toMatchObject({ title: "Virginia State Route 7", scope: "street", origin: "named" });
-    expect(sources[1]).toMatchObject({ title: "Tysons, Virginia", scope: "city", origin: "named" });
-    expect(sources[1]!.text).toContain("quiet rural intersection");
-    expect(sources[1]!.text).toContain("Peach Grove");
-  });
-
-  it("does not offer a route shield as a photo", async () => {
-    const { sources } = await sourcesFor("tysons");
-    expect(sources.find((s) => s.title === "Virginia State Route 7")!.images).toEqual([]);
-    expect(sources.find((s) => s.title === "Tysons, Virginia")!.images).toHaveLength(1);
+    // "Leesburg Pike" redirects to "Virginia State Route 7", which is a route
+    // description with no history section.
+    expect(sources.some((s) => s.scope === "street")).toBe(false);
+    expect(sources[0]).toMatchObject({ title: "Tysons, Virginia", scope: "city", origin: "named" });
+    expect(sources[0]!.text).toContain("quiet rural intersection");
+    expect(sources[0]!.text).toContain("Peach Grove");
   });
 
   it("does not mistake the town article for the street's article", async () => {
     const { sources } = await sourcesFor("tysons");
     expect(sources.filter((s) => s.title === "Tysons, Virginia")).toHaveLength(1);
-    expect(sources.find((s) => s.title === "Tysons, Virginia")!.scope).toBe("city");
+  });
+
+  it("leaves two-sentence stubs out of what the storyteller sees", async () => {
+    const { sources } = await sourcesFor("tysons");
+    expect(sources.some((s) => s.title === "Tysons Corner Communications Tower")).toBe(false);
+    expect(sources.some((s) => s.title === "Tysons Corner Center")).toBe(true);
   });
 });
 
@@ -152,13 +152,19 @@ describe("matching a place name to its article", () => {
     expect(await lookup(wiki, ["Zürich"], "city")).toMatchObject({ key: "enwiki:10" });
   });
 
-  it("follows a redirect only when the target's text mentions this town", async () => {
+  it("follows a redirect only when the target mentions this town and has history to offer", async () => {
     const alias = { titles: [{ pageid: 11, title: "State Route 7" }] };
-    const mentions = fakeWiki({ ...alias, text: { 11: "The route passes through Washington and continues west. ".repeat(5) } });
-    expect(await lookup(mentions, ["Leesburg Pike"], "street")).toMatchObject({ scope: "street", key: "enwiki:11" });
+    const history = "Lead about the route.\n\n== History ==\nThe turnpike through Washington was chartered in 1809 and finished years later.\n";
+    const good = fakeWiki({ ...alias, text: { 11: history } });
+    const found = await lookup(good, ["Leesburg Pike"], "street");
+    expect(found).toMatchObject({ scope: "street", key: "enwiki:11" });
+    expect(found!.text).toContain("chartered in 1809");
 
-    const elsewhere = fakeWiki({ ...alias, text: { 11: "The route passes through Springfield and continues west. ".repeat(5) } });
+    const elsewhere = fakeWiki({ ...alias, text: { 11: history.replace("Washington", "Springfield") } });
     expect(await lookup(elsewhere, ["Leesburg Pike"], "street")).toBeNull();
+
+    const noHistory = fakeWiki({ ...alias, text: { 11: "The route passes through Washington.\n\n== Route description ==\nIt runs east through Washington to the river.\n" } });
+    expect(await lookup(noHistory, ["Leesburg Pike"], "street")).toBeNull();
   });
 
   it("does not treat an exact-title hit with no coordinates as proof", async () => {

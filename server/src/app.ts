@@ -6,7 +6,15 @@ import { SourceUnavailableError, StorytellerError } from "./types.js";
 
 const fail = (code: string, message: string): ErrorResponse => ({ error: { code, message } });
 
-export function createApp(deps: PipelineDeps) {
+export interface AppOptions {
+  /**
+   * Called once per valid notes request; returning false turns it away. The
+   * hosted build uses it to cap daily usage so a public link cannot run up a bill.
+   */
+  admit?: () => Promise<boolean>;
+}
+
+export function createApp(deps: PipelineDeps, opts: AppOptions = {}) {
   const app = new Hono();
   app.use("*", cors({ origin: "*", allowMethods: ["GET", "POST", "OPTIONS"] }));
 
@@ -22,6 +30,9 @@ export function createApp(deps: PipelineDeps) {
     const parsed = NotesRequestSchema.safeParse(body);
     if (!parsed.success) {
       return c.json(fail("bad_request", parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")), 400);
+    }
+    if (opts.admit && !(await opts.admit())) {
+      return c.json(fail("daily_limit", "This preview has reached today's limit. Try again tomorrow."), 429);
     }
     try {
       return c.json(await notesForLocation(parsed.data, deps));

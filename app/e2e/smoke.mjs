@@ -81,7 +81,7 @@ try {
   await page.getByText("Leesburg Pike").first().waitFor({ timeout: 20_000 });
   const tysonsCards = await page.getByTestId("note-card").allInnerTexts();
   check("Tysons leads with the town's history", tysonsCards[0].includes("Peach Grove") && tysonsCards[0].toUpperCase().includes("THIS TOWN"));
-  check("Tysons finds its street under its other name", tysonsCards.some((t) => t.includes("Virginia State Route 7") && t.toUpperCase().includes("THIS STREET")));
+  check("Tysons shows no street note when the road's article has no history", !tysonsCards.some((t) => t.toUpperCase().includes("THIS STREET")));
   check("header shows the street over the town", (await page.getByTestId("place-label").innerText()) === "Leesburg Pike" && (await page.getByText("Tysons, Virginia").first().isVisible()));
   const tysonsImages = await imagesLoaded(page);
   check("Tysons photos load", tysonsImages.ok === tysonsImages.total, `${tysonsImages.ok}/${tysonsImages.total}`);

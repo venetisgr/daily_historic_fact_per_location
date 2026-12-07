@@ -64,8 +64,8 @@ describe("POST /v1/notes", () => {
   it("returns the town's story for Tysons", async () => {
     const { deps, point } = depsFor("tysons");
     const data = NotesResponseSchema.parse(await (await post(createApp(deps), point)).json());
-    expect(data.notes.map((n) => n.title)).toEqual(["About Virginia State Route 7", "About Tysons, Virginia"]);
-    expect(data.notes.map((n) => n.scope)).toEqual(["street", "city"]);
+    expect(data.notes.map((n) => n.title)).toEqual(["About Tysons, Virginia"]);
+    expect(data.notes[0]!.scope).toBe("city");
   });
 
   it("puts notes the device has not shown yet first", async () => {
@@ -120,6 +120,19 @@ describe("POST /v1/notes", () => {
     const data = NotesResponseSchema.parse(await res.json());
     expect(data.place.label).toBe("Constitution Avenue NW, Washington, District of Columbia");
     expect(data.notes[0]).toMatchObject({ title: "About Constitution Avenue", scope: "street" });
+  });
+
+  it("turns requests away once the daily cap says so, without doing any work", async () => {
+    const { deps, point } = depsFor("tysons");
+    const untouched = { ...deps, gatherers: [{ gather: async () => { throw new Error("should not be called"); } }] };
+    let calls = 0;
+    const app = createApp(untouched, { admit: async () => ++calls <= 0 });
+    const res = await post(app, point);
+    expect(res.status).toBe(429);
+    expect(await res.json()).toMatchObject({ error: { code: "daily_limit" } });
+    // Malformed requests are rejected before they count against the cap.
+    await post(app, { lat: 999, lon: 0 });
+    expect(calls).toBe(1);
   });
 
   it("uses the device's place hint instead of geocoding when one is sent", async () => {

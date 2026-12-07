@@ -7,7 +7,8 @@
     "dev": "tsx watch src/node.ts",
     "start": "tsx src/node.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "deploy": "(cd ../app && EXPO_PUBLIC_API_URL=/ npx expo export --platform web) && npx wrangler@4.171.0 deploy"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "latest",
