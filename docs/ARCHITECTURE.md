@@ -112,10 +112,9 @@ imported by both app and server so they cannot drift.
 ## Claude usage
 
 - **Shape:** a single Messages API call per cache miss. No agent loop.
-- **Model:** `claude-opus-5-5` by default, with adaptive thinking at low
-  effort. Cheaper tiers are an explicit user decision (see `RESOURCES.md`),
-  because the gap is large for a public app: roughly 4 cents per uncached
-  lookup on Opus 5.5 versus about a tenth of a cent on Haiku 5.5.
+- **Model:** set by `STORYTELLER_MODEL`; currently `claude-haiku-5-5`, the
+  cheapest option, at roughly a tenth of a cent per uncached lookup. Whether
+  its writing and grounding are good enough is a Phase 2 evaluation question.
 - **Structured output:** `output_config.format` with a JSON schema, via the
   official `@anthropic-ai/sdk`. This guarantees parseable notes.
 - **Grounding:** notes carry `sourceIds` that the server validates. The API's
@@ -123,8 +122,10 @@ imported by both app and server so they cannot drift.
   structured output.
 - **Prompt caching:** the system prompt is frozen and cached; sources go after
   the cache breakpoint.
-- **Refusals:** server-side model fallback enabled; a refusal or error yields
-  an honest "nothing right now" state, never an invented note.
+- **Refusals and errors:** a refusal yields no notes and an API error yields a
+  "try again" message; neither ever produces an invented note.
+- **Grounding gate:** besides checking cited source ids, the server drops any
+  note that states a year its cited sources never mention.
 - **Web search fallback (later, optional):** Claude's web search tool can fill
   in when retrieval is thin (ordinary suburban streets). It costs more and is
   harder to ground, so it sits behind a flag in Phase 2 and only ships if the

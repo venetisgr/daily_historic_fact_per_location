@@ -9,11 +9,12 @@ public App Store release. Full picture: docs/ARCHITECTURE.md
 - Setup: `npm install` (root; npm workspaces: shared, server, app)
 - Run server: `npm run dev -w server` (Node, port 8787; reads server/.dev.vars)
 - Run app (web): `npm run web -w app`
+- Browser smoke test (offline, recorded data): see README "Check it"
 - Test: `npm test`
 - Typecheck: `npm run typecheck`
 
 ## Conventions
-- TypeScript everywhere. Expo (expo-router) app, Hono server that runs on both
+- TypeScript everywhere. Expo SDK 58 (expo-router, routes in `app/src/app`) app; read `app/AGENTS.md` before touching Expo APIs, Hono server that runs on both
   Node and Cloudflare Workers, zod schemas in `shared/` imported by both sides.
 - Every note must cite sources it was given; `server/src/grounding.ts` enforces it.
   Never loosen it to make output look fuller.

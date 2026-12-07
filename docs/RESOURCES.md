@@ -8,16 +8,16 @@ this session and into the backend's secret store.
 
 | # | What | Why | How |
 |---|---|---|---|
-| 1 | **Anthropic API key** | The backend calls Claude to write the notes. | Create one at console.anthropic.com (separate from a claude.ai login; needs billing set up). I will request it through the secure form when the first Claude call is ready to test. |
-| 2 | **Model choice** (decision) | Sets cost per uncached lookup. | Default is Claude Opus 5.5 (about 4 cents per uncached lookup). Claude Haiku 5.5 is about a tenth of a cent with lower writing quality. Suggestion: start on the default, then let the Phase 2 evaluation show whether a cheaper model holds quality. |
-| 3 | **Wikimedia API token** | Anonymous Wikipedia calls from cloud servers get rate limited (seen during planning). | Free: create an account at api.wikimedia.org and make a personal API token. Supplied through the secure form. |
-| 4 | **Network access for this cloud environment** | Development and tests here need to reach Wikipedia, Wikidata, Commons, the Library of Congress and OpenStreetMap. Two of these timed out or reset during planning. | I will propose the exact hosts when Phase 1 starts; you approve in a prompt. |
+| 1 | **Anthropic workspace ID** ⬅ needed now | The key supplied on 2026-12-07 is not tied to one workspace, so the API rejects every call until a workspace ID (`wrkspc_...`) is sent with it. | In the Anthropic Console, open the Workspaces page, pick the workspace to bill, and copy its ID. A workspace ID is not a secret, so it can be pasted in chat. Alternatively create a new API key inside a workspace. |
+| 2 | ~~Model choice~~ decided | | Claude Haiku 5.5 for now (cheapest). Revisit with the Phase 2 evaluation. |
+| 3 | **Wikimedia API token** (not blocking) | Anonymous Wikipedia calls from shared cloud addresses are throttled at times. Development works without it; public traffic should not rely on that. | Free: create an account at api.wikimedia.org and make a personal API token. Supplied through the secure form. |
+| 4 | **Rotate the Anthropic key before launch** | The key was pasted into chat, so it lives in this conversation's history. | Create a fresh key in the console when the backend is deployed, store it only as a backend secret, and delete the old one. |
 
 ## Needed by the end of Phase 1
 
 | # | What | Why | How |
 |---|---|---|---|
-| 5 | **Cloudflare account** (free tier) | Hosts the backend and the web preview you open on your phone. | Sign up at cloudflare.com, then create an API token with Workers permissions. Alternative hosts are possible if you prefer one. |
+| 5 | **Cloudflare account** (free tier) ⬅ needed for a shared live preview | Hosts the backend and the web preview you and a coworker open on your phones. | Sign up at cloudflare.com, then create an API token with Workers permissions. Alternative hosts are possible if you prefer one. |
 | 6 | **Expo Go on your iPhone** | Runs the real app on your phone without a Mac. | Free from the App Store. It needs a development server your phone can reach: either a computer of yours running one command, or a cloud build (item 9). Phase 1 confirms which path suits you. |
 
 ## Needed for Phase 5
@@ -42,6 +42,7 @@ this session and into the backend's secret store.
 | 2026-12-07 | Build with Expo / React Native rather than native Swift. |
 | 2026-12-07 | Content is real sources plus an AI storyteller grounded in them. |
 | 2026-12-07 | Target a public App Store release. |
+| 2026-12-07 | Use the cheapest model (Claude Haiku 5.5) for now. |
 
 ## Open questions that do not block Phase 1
 

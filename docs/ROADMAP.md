@@ -7,7 +7,7 @@ Each phase ends with something you can check yourself, listed under
 
 ---
 
-## ⬜ Phase 1: Walking skeleton
+## 🔄 Phase 1: Walking skeleton
 
 **Goal:** the whole loop works end to end, however plain: open, locate, get
 real history notes with source links.
@@ -31,6 +31,13 @@ real history notes with source links.
 - Enter `38.8921, -77.0260` (Constitution Ave NW) and get a note about the
   avenue itself, not just a nearby museum.
 - The same app runs in Expo Go on your iPhone.
+
+**Progress (2026-12-07)**
+- ✅ Server pipeline, app screen, shared types; tests and a browser smoke test pass.
+- ✅ Wikipedia access works from the server without a token (throttled at times; token still advised before launch).
+- ⬜ Claude-written notes: waiting on a workspace ID for the API key.
+- ⬜ Deployed backend and web preview: waiting on a Cloudflare account.
+- ⬜ Expo Go on an iPhone.
 
 ---
 
