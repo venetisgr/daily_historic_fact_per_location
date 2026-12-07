@@ -1,0 +1,9 @@
+{
+  "name": "here-before",
+  "private": true,
+  "workspaces": ["shared", "server", "app"],
+  "scripts": {
+    "test": "npm test -w server",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

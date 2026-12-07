@@ -1,0 +1,418 @@
+{
+ "point": {
+  "lat": 38.9187,
+  "lon": -77.2311
+ },
+ "responses": {
+  "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&addressdetails=1&accept-language=en&lat=38.9187&lon=-77.2311": {
+   "place_id": 348132301,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 535658888,
+   "lat": "38.9186408",
+   "lon": "-77.2311504",
+   "category": "highway",
+   "type": "trunk",
+   "place_rank": 26,
+   "importance": 0.05339818646524754,
+   "addresstype": "trunk",
+   "name": "Leesburg Pike",
+   "display_name": "Leesburg Pike, Tysons, Fairfax County, Virginia, 22182, United States",
+   "address": {
+    "road": "Leesburg Pike",
+    "town": "Tysons",
+    "county": "Fairfax County",
+    "state": "Virginia",
+    "ISO3166-2-lvl4": "US-VA",
+    "postcode": "22182",
+    "country": "United States",
+    "country_code": "us"
+   },
+   "boundingbox": [
+    "38.9182390",
+    "38.9188062",
+    "-77.2313561",
+    "-77.2306780"
+   ]
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch=Leesburg+Pike+Tysons&gsrlimit=5&prop=coordinates%7Cpageprops&colimit=max&ppprop=disambiguation": {
+   "batchcomplete": true,
+   "continue": {
+    "gsroffset": 5,
+    "continue": "gsroffset||"
+   },
+   "query": {
+    "pages": [
+     {
+      "pageid": 137593,
+      "ns": 0,
+      "title": "Tysons, Virginia",
+      "index": 2,
+      "coordinates": [
+       {
+        "lat": 38.91861111,
+        "lon": -77.22972222,
+        "primary": true,
+        "globe": "earth"
+       }
+      ]
+     },
+     {
+      "pageid": 960279,
+      "ns": 0,
+      "title": "Capital Beltway",
+      "index": 4
+     },
+     {
+      "pageid": 1832474,
+      "ns": 0,
+      "title": "Virginia State Route 7",
+      "index": 3
+     },
+     {
+      "pageid": 4007341,
+      "ns": 0,
+      "title": "Greensboro station (Washington Metro)",
+      "index": 5
+     },
+     {
+      "pageid": 62615134,
+      "ns": 0,
+      "title": "Leesburg Pike Line",
+      "index": 1
+     }
+    ]
+   },
+   "limits": {
+    "coordinates": 500
+   }
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch=Tysons+Virginia&gsrlimit=5&prop=coordinates%7Cpageprops&colimit=max&ppprop=disambiguation": {
+   "batchcomplete": true,
+   "continue": {
+    "gsroffset": 5,
+    "continue": "gsroffset||"
+   },
+   "query": {
+    "pages": [
+     {
+      "pageid": 137593,
+      "ns": 0,
+      "title": "Tysons, Virginia",
+      "index": 1,
+      "coordinates": [
+       {
+        "lat": 38.91861111,
+        "lon": -77.22972222,
+        "primary": true,
+        "globe": "earth"
+       }
+      ]
+     },
+     {
+      "pageid": 532774,
+      "ns": 0,
+      "title": "Tysons Corner Center",
+      "index": 3,
+      "coordinates": [
+       {
+        "lat": 38.91713,
+        "lon": -77.22224,
+        "primary": true,
+        "globe": "earth"
+       }
+      ]
+     },
+     {
+      "pageid": 4007290,
+      "ns": 0,
+      "title": "Tysons station",
+      "index": 4
+     },
+     {
+      "pageid": 8914502,
+      "ns": 0,
+      "title": "Tysons Galleria",
+      "index": 2,
+      "coordinates": [
+       {
+        "lat": 38.92391,
+        "lon": -77.22505,
+        "primary": true,
+        "globe": "earth"
+       }
+      ]
+     },
+     {
+      "pageid": 55195022,
+      "ns": 0,
+      "title": "Capital One Tower (Virginia)",
+      "index": 5,
+      "coordinates": [
+       {
+        "lat": 38.92611111,
+        "lon": -77.2125,
+        "primary": true,
+        "globe": "earth"
+       }
+      ]
+     }
+    ]
+   },
+   "limits": {
+    "coordinates": 500
+   }
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=geosearch&ggscoord=38.9187%7C-77.2311&ggsradius=1000&ggslimit=15&prop=extracts%7Cpageimages%7Ccoordinates%7Cinfo&exintro=1&explaintext=1&exlimit=max&piprop=thumbnail%7Coriginal%7Cname&pithumbsize=800&pilimit=max&colimit=max&inprop=url": {
+   "batchcomplete": true,
+   "query": {
+    "pages": [
+     {
+      "pageid": 137593,
+      "ns": 0,
+      "title": "Tysons, Virginia",
+      "index": -1,
+      "extract": "Tysons, also known as Tysons Corner, is a census-designated place (CDP) in Fairfax County, Virginia, United States, spanning from the corner of SR 123  (Chain Bridge Road) and SR 7 (Leesburg Pike). It is part of the Washington metropolitan area and located in Northern Virginia between McLean and Vienna along I-495.\nTysons is home to two super-regional shopping malls, Tysons Corner Center and Tysons Galleria, and the corporate and administrative headquarters of Alarm.com, Appian, Booz Allen Hamilton, Capital One, Freddie Mac, Hilton Worldwide, ID.me, Intelsat, M.C. Dean, Inc., MicroStrategy, and Tegna Inc.\nAs an unincorporated community, Tysons is Fairfax County's central business district and a regional commercial center. It has been called a quintessential example of an edge city. The population was 26,374 as of the 2020 census.",
+      "thumbnail": {
+       "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/CapitalOneSky1057-112122.jpg/960px-CapitalOneSky1057-112122.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+       "width": 800,
+       "height": 576
+      },
+      "original": {
+       "source": "https://upload.wikimedia.org/wikipedia/commons/0/0b/CapitalOneSky1057-112122.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+       "width": 2000,
+       "height": 1440
+      },
+      "pageimage": "CapitalOneSky1057-112122.jpg",
+      "coordinates": [
+       {
+        "lat": 38.91861111,
+        "lon": -77.22972222,
+        "primary": true,
+        "globe": "earth"
+       }
+      ],
+      "contentmodel": "wikitext",
+      "pagelanguage": "en",
+      "pagelanguagehtmlcode": "en",
+      "pagelanguagedir": "ltr",
+      "touched": "2026-12-04T01:33:47Z",
+      "lastrevid": 1388035980,
+      "length": 52045,
+      "fullurl": "https://en.wikipedia.org/wiki/Tysons,_Virginia",
+      "editurl": "https://en.wikipedia.org/w/index.php?title=Tysons,_Virginia&action=edit",
+      "canonicalurl": "https://en.wikipedia.org/wiki/Tysons,_Virginia"
+     },
+     {
+      "pageid": 532774,
+      "ns": 0,
+      "title": "Tysons Corner Center",
+      "index": 0,
+      "extract": "Tysons Corner Center is a super-regional shopping mall in the unincorporated area of Tysons in Fairfax County, Virginia, United States (between McLean and Vienna, Virginia). It opened to the public in 1968, becoming one of the first fully enclosed, climate-controlled shopping malls in the Washington metropolitan area. The mall's anchor department stores are Macy's, Nordstrom, and Bloomingdale's. A Dick's Sporting Goods is currently under construction. The mall also features prominent specialty retailers including Everlane, Fabletics, Untuckit, Oak + Fort, Intimissimi, Aesop, and Warby Parker.\nTysons Corner Center is the largest mall in the Washington, D.C. metropolitan area, and the 8th largest in the United States. The mall is located 12.5 miles (20.1 km) from the central business district of Washington D.C., and neighbors a second mall, Tysons Galleria, across Chain Bridge Road. To distinguish the two, some people refer to Tysons Corner Center as \"Tysons I,\" and Tysons Galleria as \"Tysons II.\"",
+      "thumbnail": {
+       "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Tysons_Corner_Center_WMATA_Entrance.jpg/960px-Tysons_Corner_Center_WMATA_Entrance.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+       "width": 800,
+       "height": 640
+      },
+      "original": {
+       "source": "https://upload.wikimedia.org/wikipedia/commons/2/23/Tysons_Corner_Center_WMATA_Entrance.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+       "width": 2100,
+       "height": 1680
+      },
+      "pageimage": "Tysons_Corner_Center_WMATA_Entrance.jpg",
+      "coordinates": [
+       {
+        "lat": 38.91713,
+        "lon": -77.22224,
+        "primary": true,
+        "globe": "earth"
+       }
+      ],
+      "contentmodel": "wikitext",
+      "pagelanguage": "en",
+      "pagelanguagehtmlcode": "en",
+      "pagelanguagedir": "ltr",
+      "touched": "2026-12-06T11:13:15Z",
+      "lastrevid": 1384195490,
+      "length": 16956,
+      "fullurl": "https://en.wikipedia.org/wiki/Tysons_Corner_Center",
+      "editurl": "https://en.wikipedia.org/w/index.php?title=Tysons_Corner_Center&action=edit",
+      "canonicalurl": "https://en.wikipedia.org/wiki/Tysons_Corner_Center"
+     },
+     {
+      "pageid": 8914502,
+      "ns": 0,
+      "title": "Tysons Galleria",
+      "index": 1,
+      "extract": "Tysons Galleria is a three-level super-regional mall owned by Brookfield Properties located at 2001 International Drive in Tysons, Virginia. It is the second-largest mall in Tysons, and one of the largest in the Washington metropolitan area.",
+      "thumbnail": {
+       "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Tyson%27s_Corner_from_cruising_altitude.jpg/960px-Tyson%27s_Corner_from_cruising_altitude.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+       "width": 800,
+       "height": 600
+      },
+      "original": {
+       "source": "https://upload.wikimedia.org/wikipedia/commons/4/47/Tyson%27s_Corner_from_cruising_altitude.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+       "width": 1024,
+       "height": 768
+      },
+      "pageimage": "Tyson's_Corner_from_cruising_altitude.jpg",
+      "coordinates": [
+       {
+        "lat": 38.92391,
+        "lon": -77.22505,
+        "primary": true,
+        "globe": "earth"
+       }
+      ],
+      "contentmodel": "wikitext",
+      "pagelanguage": "en",
+      "pagelanguagehtmlcode": "en",
+      "pagelanguagedir": "ltr",
+      "touched": "2026-12-06T11:13:21Z",
+      "lastrevid": 1384205277,
+      "length": 9691,
+      "fullurl": "https://en.wikipedia.org/wiki/Tysons_Galleria",
+      "editurl": "https://en.wikipedia.org/w/index.php?title=Tysons_Galleria&action=edit",
+      "canonicalurl": "https://en.wikipedia.org/wiki/Tysons_Galleria"
+     },
+     {
+      "pageid": 14268944,
+      "ns": 0,
+      "title": "National Automobile Dealers Association",
+      "index": 2,
+      "extract": "The National Automobile Dealers Association (NADA) is an American trade organization representing nearly 16,500 franchised new car and truck dealerships, both domestic and foreign. Established in 1917, the organization is based in Tysons Corner, Virginia. As the automotive retail industry's primary trade association, NADA monitors federal legislation and regulation affecting dealerships and publishes forecasts and reports about industry trends. American Truck Dealers, established in 1970, is a division of NADA representing nearly 1,800 heavy- and medium-duty truck dealerships throughout the United States.",
+      "thumbnail": {
+       "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/National_Automobile_Dealers_Association_%28NADA%29_%2855156090165%29.jpg/960px-National_Automobile_Dealers_Association_%28NADA%29_%2855156090165%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+       "width": 800,
+       "height": 800
+      },
+      "original": {
+       "source": "https://upload.wikimedia.org/wikipedia/commons/1/16/National_Automobile_Dealers_Association_%28NADA%29_%2855156090165%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+       "width": 2398,
+       "height": 2398
+      },
+      "pageimage": "National_Automobile_Dealers_Association_(NADA)_(55156090165).jpg",
+      "coordinates": [
+       {
+        "lat": 38.925834,
+        "lon": -77.234824,
+        "primary": true,
+        "globe": "earth"
+       }
+      ],
+      "contentmodel": "wikitext",
+      "pagelanguage": "en",
+      "pagelanguagehtmlcode": "en",
+      "pagelanguagedir": "ltr",
+      "touched": "2026-12-04T01:40:31Z",
+      "lastrevid": 1389190320,
+      "length": 30387,
+      "fullurl": "https://en.wikipedia.org/wiki/National_Automobile_Dealers_Association",
+      "editurl": "https://en.wikipedia.org/w/index.php?title=National_Automobile_Dealers_Association&action=edit",
+      "canonicalurl": "https://en.wikipedia.org/wiki/National_Automobile_Dealers_Association"
+     },
+     {
+      "pageid": 19395155,
+      "ns": 0,
+      "title": "Fairfax Square",
+      "index": 3,
+      "extract": "Fairfax Square is an upscale mixed-use development located directly south of Tysons Corner Center across Leesburg Pike in Tysons Corner, Virginia. It includes 400,000 sq ft (37,160 m2) of Class A office space, primarily occupied by financial tenants such as American Express, Merrill Lynch, and New York Life, and high-end ground-floor retail among its three identical high-rises. Fairfax Square was designed by Skidmore, Owings & Merrill. Its buildings are clad in Brazilian granite, and its lobbies are finished with Italian marble and wood paneling. Ground was broken for the development in 1988. The complex replaced a Kmart store and its parking lot.\nWhen it opened in 1990, the Tiffany & Co. store at Fairfax Square was the largest outside of New York with 14,500 sq ft (1,350 m2) of retail space. Hermès has its only Washington metropolitan area store in Fairfax Square and doubled its retail space after a reopening in 2006 due to store consistently outperforming the rest of the U.S. market. The Tiffany store in this location is twice as large as its newer counterpart on Wisconsin Avenue. Fendi opened its fourth store in the nation at Fairfax Square, but it has closed; Fendi has opened a boutique within Saks Fifth Avenue in Chevy Chase, Maryland. Fendi does, however, have a Fendi Casa showroom nearby in Washington. The Equinox fitness facility replaced an 8-screen movie theater, which closed in 2007, shortly after a 16-screen theater opened in Tyson's Corner Center.\nThe following stores are located in Fairfax Square:\n\nEquinox Fitness & Spa\nHermès\nElizabeth Arden Red Door Salons\nTiffany & Co.\nJoon Restaurant & Lounge\nThis location should not be confused with another older development, also named Fairfax Square, located in the City of Fairfax and consisting of a small amount of office and retail space.",
+      "coordinates": [
+       {
+        "lat": 38.91247222,
+        "lon": -77.22402778,
+        "primary": true,
+        "globe": "earth"
+       }
+      ],
+      "contentmodel": "wikitext",
+      "pagelanguage": "en",
+      "pagelanguagehtmlcode": "en",
+      "pagelanguagedir": "ltr",
+      "touched": "2026-11-25T17:00:47Z",
+      "lastrevid": 1302728724,
+      "length": 3613,
+      "fullurl": "https://en.wikipedia.org/wiki/Fairfax_Square",
+      "editurl": "https://en.wikipedia.org/w/index.php?title=Fairfax_Square&action=edit",
+      "canonicalurl": "https://en.wikipedia.org/wiki/Fairfax_Square"
+     },
+     {
+      "pageid": 38884475,
+      "ns": 0,
+      "title": "Tysons Corner Communications Tower",
+      "index": 4,
+      "extract": "Tysons Corner Communications Tower, also known as Site E, is a classified United States military microwave tower located in Tysons Corner, Virginia. The tower is administered by the United States Army from Fort Belvoir.",
+      "thumbnail": {
+       "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Tysons-corner-communications-tower.jpg/960px-Tysons-corner-communications-tower.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+       "width": 800,
+       "height": 1244
+      },
+      "original": {
+       "source": "https://upload.wikimedia.org/wikipedia/commons/8/84/Tysons-corner-communications-tower.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+       "width": 2778,
+       "height": 4320
+      },
+      "pageimage": "Tysons-corner-communications-tower.jpg",
+      "coordinates": [
+       {
+        "lat": 38.920248,
+        "lon": -77.229781,
+        "primary": true,
+        "globe": "earth"
+       }
+      ],
+      "contentmodel": "wikitext",
+      "pagelanguage": "en",
+      "pagelanguagehtmlcode": "en",
+      "pagelanguagedir": "ltr",
+      "touched": "2026-11-27T06:40:23Z",
+      "lastrevid": 1365039117,
+      "length": 6443,
+      "fullurl": "https://en.wikipedia.org/wiki/Tysons_Corner_Communications_Tower",
+      "editurl": "https://en.wikipedia.org/w/index.php?title=Tysons_Corner_Communications_Tower&action=edit",
+      "canonicalurl": "https://en.wikipedia.org/wiki/Tysons_Corner_Communications_Tower"
+     }
+    ]
+   },
+   "limits": {
+    "extracts": 20,
+    "pageimages": 50,
+    "coordinates": 500
+   }
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&pageids=137593&prop=extracts%7Cpageimages%7Cinfo&explaintext=1&exsectionformat=wiki&piprop=thumbnail%7Coriginal%7Cname&pithumbsize=800&inprop=url": {
+   "batchcomplete": true,
+   "query": {
+    "pages": [
+     {
+      "pageid": 137593,
+      "ns": 0,
+      "title": "Tysons, Virginia",
+      "extract": "Tysons, also known as Tysons Corner, is a census-designated place (CDP) in Fairfax County, Virginia, United States, spanning from the corner of SR 123  (Chain Bridge Road) and SR 7 (Leesburg Pike). It is part of the Washington metropolitan area and located in Northern Virginia between McLean and Vienna along I-495.\nTysons is home to two super-regional shopping malls, Tysons Corner Center and Tysons Galleria, and the corporate and administrative headquarters of Alarm.com, Appian, Booz Allen Hamilton, Capital One, Freddie Mac, Hilton Worldwide, ID.me, Intelsat, M.C. Dean, Inc., MicroStrategy, and Tegna Inc.\nAs an unincorporated community, Tysons is Fairfax County's central business district and a regional commercial center. It has been called a quintessential example of an edge city. The population was 26,374 as of the 2020 census.\n\n\n== History ==\n\n\n=== 19th century ===\nKnown originally as Peach Grove, the area received the designation \"Tysons Crossroads\" after the Civil War. William Tyson, a Maryland native from Cecil County, purchased a tract of land from A. Lawrence Foster. Tyson served as postmaster of the now discontinued Peach Grove Post Office from 1854 to 1866.\n\n\n=== 20th century ===\nAs recently as the 1950s, Tysons was a quiet rural intersection flanked by a few small stores and a fruit stand operated by the Tyson descendants, who sold apples and apple cider from the corner of their property. In 1963, the Tysons area moved from a country crossroads to a giant commercial urban area with the awarding of contracts at the interchange of VA Route 7 and VA Route 123.\nIn 1962, the Fairfax County Board of Supervisors approved the Tysons Corner Shopping Center, now Tysons Corner Center, which was planned to be 88.13 acres (356,600 m2) within a 150 acres (0.61 km2) triangle bordered by Chain Bridge Road, Leesburg Pike, and the Capital Beltway. Developers proclaimed it the largest enclosed mall in the world when it opened on July 25, 1968.\n\n\n=== 21st century ===\n\nIn the early 21st century, an influx of technology companies into Northern Virginia led to new office buildings and hotels to the landscape. The rapid growth of Tysons in comparison to other locations near the Capital Beltway has been the topic of numerous studies. One factor was the aggressive promotion of Tysons by Earle Williams, for many years the CEO of the defense contracting firm Braddock Dunn & McDonald. Tysons serves as a downtown of Fairfax County, with one quarter of all office space and one eighth of all retail in the county, despite occupying just 1% of the county. It is an auto-oriented edge city with severe traffic congestion, and faces competition from the urban areas of Arlington and newer suburban edge cities such as Dulles.\nIn 2008, the Fairfax County Board of Supervisors unanimously voted to begin a 40-year plan to urbanize Tysons around the coming four stops of Washington Metro's Silver Line in the vein of neighboring Arlington County's Rosslyn-Ballston corridor. A preliminary estimate from the Fairfax County Department of Transportation suggested that $7.83 billion in transportation infrastructure projects would be necessary to transform Tysons Corner into a high-density urban center from 2010 to 2050, most of which would be allocated to both construction phases of the Silver Line. Existing plans call for construction of a grid layout for streets around the rail stations, projected to cost $742 million. An additional $1 billion will be spent on further transit and street grid projects from 2030 to 2050.\nIn November 2012, the county approved Arbor Row, a 2,500,000 ft (762,000 m) mixed-used development of office and residential high-rises, ground-floor retail, and underground parking near the Tysons Corner (now Tysons) station. In April 2013, the county approved Scotts Run Station South, a 6,700,000 ft (2,042,160 m) development containing 17 buildings, including six office and residential buildings, one hotel, and ground-floor retail near the McLean Station. This development alone will be larger than Reston Town Center.\nAhead of the Washington Metro Silver Line opening in mid-2014, the Fairfax County Board of Supervisors and the Tysons Partnership, a nonprofit association that represents the area's stakeholders, began rebranding the area as simply \"Tysons\", dropping \"Corner\" from the name. The change started as a matter of convenience, but later took hold to market the change in the area's character, according to members of the board. The change was unofficial at the time, and either \"Tysons\" or \"Tysons Corner\" could be used in addresses. But in November 2015, the U.S. Census Bureau announced the CDP's name would officially be changed to Tysons as of the next summer.\nTysons is seen as a modern prototype of an edge city. In its 40-year history, it has been given substantial redevelopment offers for the next 20 to 30 years. The area has seen growing interest as plans to make it an urban center were begun in 2010. Private-sector development in the United States in combination with political groups have begun the planning process behind the redevelopment of Tysons. Two forces are at work in the creation of an edge city, as it can be beneficial to both parties. With the redevelopment process taking place there has been an aggressive push to bring in businesses to Tysons. Edge cities such as Tysons have specific regional accessibility that has been enhanced by major projects funded by federal and state governments. One of the bigger enhancements to transportation specifically to Tysons was the construction \"of the Washington Dulles International Airport and an associated access road and the Capital Beltway but also expansions to state roads\".\nThe plan remains to see Tysons become Fairfax County's downtown core. So far, \"eight districts have been delimited, with four centered on new metro stations being transit-oriented development districts\". Future plans for transportation around the area continue to be made. \"The aims of the plan are for 75% of development to be within half a mile of metro stations, an urban center of 200,000 jobs and 100,000 residents, a jobs balance of 4.0 per household\".\nTysons was one of the inspirations for, and figures prominently in, Joel Garreau's pioneering study of the edge city phenomenon.  Among the reasons for calling Tysons an edge city is that, in contrast to typical \"bedroom\" suburbs, people commute into it in the morning and away from it at night, with a daytime population greater than 100,000 and a nighttime population of fewer than 20,000. Planners envision up to 200,000 jobs and 100,000 residents in coming decades.\n\n\n== Geography ==\nTysons is located at 38°55′7″N 77°13′47″W (38.918485, −77.229833) at an elevation of 486 feet (148 m). Located in Northern Virginia at the intersection of Virginia State Route 123 and State Route 7, Tysons is 11 miles (18 km) west of downtown Washington, D.C., and 6 miles (9.7 km) northeast of Fairfax, the county seat.\nThe community lies in the Piedmont upland, about 3.7 miles (6.0 km) south-southwest of the Potomac River. The highest natural point in Fairfax County, at 520 feet (160 m) above sea level, is in Tysons. Wolftrap Creek, a tributary of nearby Difficult Run, forms the community's northwestern border. Two of the creek's tributaries, Moomac Creek and the Old Courthouse Spring Branch, flow north through northwest Tysons. Scott Run, a tributary of the Potomac, flows north through eastern Tysons.\nAccording to the U.S. Census Bureau, the community has an area of 4.27 square miles (11.1 km2), of which 4.26 square miles (11.0 km2) is land and 0.01 square miles (0.026 km2) is water.\nAs a suburb of Washington, D.C., Tysons is a part of both the Washington metropolitan area and the larger Baltimore–Washington metropolitan area. It is bordered on all sides by other Washington suburbs, including McLean to the north, Pimmit Hills to the east, Idylwood to the southeast, Dunn Loring to the south, Vienna to the southwest, and Wolf Trap to the west.\n\n\n=== Climate ===\nTysons' climate is characterized by hot, humid summers and generally mild to cool winters. According to the Köppen Climate Classification system, Tysons has a humid subtropical climate, abbreviated \"Cfa\" on climate maps.\n\n\n== Demographics ==\n\nThe community was first listed as an unincorprated community under the name Tysons Corner in the 1950 U.S. census. It was not listed in the 1960 U.S. census or the 1970 U.S. census before reappearing as a census designated place in the 1980 U.S. census. The name was changed to Tysons for the 2020 U.S. census.\n\n\n=== Racial and ethnic composition ===\n\n\n=== 2020 census ===\nAs of the 2020 census, Tysons had a population of 26,374. The median age was 35.4 years. 16.4% of residents were under the age of 18 and 12.2% of residents were 65 years of age or older. For every 100 females there were 98.3 males, and for every 100 females age 18 and over there were 96.5 males age 18 and over.\n100.0% of residents lived in urban areas, while 0.0% lived in rural areas.\nThere were 13,030 households in Tysons, of which 22.3% had children under the age of 18 living in them. Of all households, 36.6% were married-couple households, 26.5% were households with a male householder and no spouse or partner present, and 30.5% were households with a female householder and no spouse or partner present. About 40.8% of all households were made up of individuals and 9.0% had someone living alone who was 65 years of age or older.\nThere were 14,222 housing units, of which 8.4% were vacant. The homeowner vacancy rate was 1.0% and the rental vacancy rate was 7.7%.\n\n\n=== 2010 census ===\nAs of the 2010 census, there were 19,627 people, 9,481 households, and 4,754 families residing in the community. The population density was 4,607.3 inhabitants per square mile (1,778.9/km2). There were 10,637 housing units at an average density of 2,496.9 per square mile (964.1/km2). The racial makeup of the community was 60.9% White, 27.5% Asian, 4.9% African American, 0.2% American Indian, 0.1% Pacific Islander, 1.9% from other races, and 4.5% from two or more races. Hispanics and Latinos of any race were 8.1% of the population.\nThere were 9,481 households, out of which 23.5% had children under the age of 18 living with them, 39.8% were married couples living together, 2.9% had a male householder with no wife present, 7.4% had a female householder with no husband present, and 49.9% were non-families. 40.7% of all households were made up of individuals, and 18.4% had someone living alone who was 65 years of age or older. The average household size was 2.07, and the average family size was 2.87.\nThe age distribution of the community was 18.4% under the age of 18, 6.6% from 18 to 24, 40.4% from 25 to 44, 23.5% from 45 to 64, and 11.1% who were 65 years of age or older. The median age was 35.8 years. The gender makeup of the community was 47.7% male and 52.3% female.\nThe median income for a household in the community was $94,083, and the median income for a family was $131,717. Males had a median income of $85,645 versus $66,019 for females. The community's per capita income was $64,294. About 2.8% of families and 4.2% of the population were below the poverty line, including 1.3% of those under age 18 and 14.3% of those age 65 or over.\n\n\n== Economy ==\n\nTysons is Fairfax County's central business district with the largest concentration of office space in Northern Virginia. It had 46 million sq ft (4.3 million m2) of office and retail space as of 2008, making it a classic example of an edge city. As of 2013, Tysons had 14 million sq ft (1.3 million m2) of office and retail space approved or under construction, approximately one-third of a 45 million sq ft backlog of projected urban development in close proximity to the area's four Metro Silver Line stations.\nThe corporate headquarters of Alarm.com, Appian Corporation, Booz Allen Hamilton, Capital One, Cvent, Freddie Mac, Hilton Worldwide, Logistics Management Institute, M.C. Dean, Inc., MicroStrategy, MITRE Corporation, SAIC, Space Adventures, Spacenet, and Sunrise Senior Living are in Tysons, though most use a McLean or Vienna address. The Fairfax County Economic Development Authority is also headquartered in the CDP. Until 1996, AOL was headquartered in the Tysons CDP, near Vienna. Qatar Airways operated its North American headquarters office in Tysons, but later moved to Washington, D.C. Other firms with offices in Tysons include Adobe Systems, BAE Systems Inc., Compuware, Deloitte, Ernst & Young, KPMG, Northrop Grumman, Palantir Technologies, and Vie de France.\nThe area is home to Tysons Corner Center – the largest shopping mall in the state and in the Baltimore-Washington area – and two upscale shopping centers, Tysons Galleria (also one of the largest malls in the region) and Fairfax Square, which neighbor it to the north and south respectively. The average household income within a 5-mile (8 km) radius of Tysons Corner Center is $174,809. Every weekday, Tysons draws 55,000 shoppers from around the region.\nTysons includes a technology industry base and network infrastructure. In 2007, roughly 1,200 technology companies operated in Tysons. 31.6% of the jobs in the Tysons submarket and 20.2% of the companies in the submarket were in the technology sector.\nWith 115,000 office and retail workers, Tysons is the nation's 12th-largest employment center. As of 2012, 75.6% of the population over age 16 was in the labor force. 0.6% was in the armed forces, and 75.0% was in the civilian labor force with 70.4% employed and 4.5% unemployed. The occupational composition of the employed civilian labor force was: 66.4% in management, business, science, and arts; 20.3% in sales and office occupations; 10.5% in service occupations; 2.1% in natural resources, construction, and maintenance; 0.7% in production, transportation, and material moving. The three industries employing the largest percentages of the working civilian labor force were professional, scientific, and management, and administrative and waste management services (28.8%); educational services, health care, and social assistance (13.3%); and public administration (12.8%).\nThe cost of living in Tysons is very high; compared to a U.S. average of 100, the cost of living index for the community is 140.4. As of 2022, the median home value in the community was $620,800, the median selected monthly owner cost was $3,118 for housing units with a mortgage and $1,297 for those without, and the median gross rent was $2,426.\n\n\n== Government ==\nAs it is unincorporated, Tysons has no municipal government. The Fairfax County Government provides local government services directly. For the purposes of representation on the Fairfax County Board of Supervisors, Tysons is in the Board's Hunter Mill and Providence Districts.\nCompanies in Tysons typically use McLean or Vienna addresses, but in 2011, the United States Postal Service approved the use of Tysons Corner as a postal address for the 22102 and 22182 ZIP codes of McLean and Vienna, respectively.\nTysons is in Virginia's 8th and 11th U.S. Congressional Districts. For the purposes of representation in the Virginia General Assembly, it is in the 32nd district of the Virginia Senate and the 34th and 35th districts of the Virginia House of Delegates.\n\n\n== Politics ==\nIn the 2020 presidential election, Democrat Joe Biden received 58.1% of the vote (479 ballots cast), ahead of Republican Donald Trump who received 39.0% of the vote (321 votes), and Libertarian Jo Jorgensen, with 2.8% of the vote (24 votes).\n\n\n== Education ==\n\n\n=== Primary and secondary education ===\n\nFairfax County Public Schools (FCPS) provides public primary and secondary education to Tysons residents. Five FCPS schools are in Tysons: Freedom Hill Elementary School, Joyce Kilmer Middle School, Westbriar Elementary School, Spring Hill Elementary School, and Westgate Elementary School. Resident high school students attend nearby George C. Marshall High School, James Madison High School, Langley High School, or McLean High School.\n\n\n=== Libraries ===\nFairfax County Public Library operates the Tysons-Pimmit Regional Library in nearby Pimmit Hills.\n\n\n== Transportation ==\n\nInterstate 495, the Capital Beltway, runs generally north–south through eastern Tysons. Virginia State Route 267, the east-west Dulles Toll Road, runs along the community's northern border. The I-495/VA 267 interchange is located in the northeastern part of the community. Virginia State Route 7 runs southeast–northwest through Tysons, intersecting Virginia State Route 123, which runs northeast–southwest, in the community's center.\nDue to its large daytime population, Tysons experiences high traffic congestion. This has led to plans for denser development, including additional rail infrastructure. On July 26, 2014, the Washington Metro started offering rapid transit rail service in Tysons via its Silver Line. Metro operates four stations on the line in Tysons; from east to west, these are McLean, Tysons, Greensboro, and Spring Hill. The Silver Line connects Tysons by rail with Reston, Washington Dulles International Airport, and Ashburn to the west and Arlington, Washington, D.C., and Maryland to the east.\nIn February 2017, VDOT began construction on the Jones Branch Connector, a half-mile (800-meter) roadway that crosses Interstate 495 and connects Central and Tysons East and is projected to carry more than 32,000 vehicles per day by 2040. The bridge opened to traffic in 2018, and work was completed in 2020. The connection improved the operations along the adjacent road systems. This connection extended and widened existing lanes eastward along Scotts Crossing Road, ending at Route 123 adjacent to the McLean Metro Station.\n\n\n== See also ==\n\nList of tallest buildings in Tysons, Virginia\n\n\n== References ==\n\n\n=== Citations ===\n\n\n=== Works cited ===\nPhelps, Nicholas A. (2012). \"The Growth Machine Stops? Urban Politics and the Making and Remaking of an Edge City\". Urban Affairs Review. 48 (5): 670–700. doi:10.1177/1078087412440275. S2CID 145759247.\n\n\n== External links ==\n\nTysons Corner, from the Fairfax County Economic Development Authority",
+      "thumbnail": {
+       "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/CapitalOneSky1057-112122.jpg/960px-CapitalOneSky1057-112122.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+       "width": 800,
+       "height": 576
+      },
+      "original": {
+       "source": "https://upload.wikimedia.org/wikipedia/commons/0/0b/CapitalOneSky1057-112122.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+       "width": 2000,
+       "height": 1440
+      },
+      "pageimage": "CapitalOneSky1057-112122.jpg",
+      "contentmodel": "wikitext",
+      "pagelanguage": "en",
+      "pagelanguagehtmlcode": "en",
+      "pagelanguagedir": "ltr",
+      "touched": "2026-12-04T01:33:47Z",
+      "lastrevid": 1388035980,
+      "length": 52045,
+      "fullurl": "https://en.wikipedia.org/wiki/Tysons,_Virginia",
+      "editurl": "https://en.wikipedia.org/w/index.php?title=Tysons,_Virginia&action=edit",
+      "canonicalurl": "https://en.wikipedia.org/wiki/Tysons,_Virginia"
+     }
+    ]
+   }
+  }
+ }
+}

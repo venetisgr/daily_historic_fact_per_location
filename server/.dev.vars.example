@@ -1,0 +1,8 @@
+ANTHROPIC_API_KEY=
+# Only needed when the key is not scoped to one workspace:
+ANTHROPIC_WORKSPACE_ID=
+STORYTELLER_MODEL=claude-haiku-5-5
+# Optional; lifts Wikipedia's anonymous rate limit:
+WIKIMEDIA_TOKEN=
+# Local development from a shared cloud address: wait out Retry-After (ms)
+UPSTREAM_MAX_RETRY_WAIT_MS=90000

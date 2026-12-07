@@ -1,0 +1,111 @@
+import { describe, expect, it } from "vitest";
+import { groundNotes, unsupportedYears } from "../src/grounding.js";
+import type { DraftNote, Source } from "../src/types.js";
+
+const sources: Source[] = [
+  {
+    id: "S1",
+    key: "a",
+    scope: "street",
+    origin: "named",
+    title: "Constitution Avenue",
+    url: "https://en.wikipedia.org/wiki/Constitution_Avenue",
+    publisher: "Wikipedia",
+    text: "It was originally known as B Street. It received its current name on February 26, 1931. The canal began operation in 1815.",
+    images: [{ id: "I1", url: "https://u/full.jpg", thumbUrl: "https://u/thumb.jpg", pageUrl: "https://u/File:x" }],
+  },
+  {
+    id: "S2",
+    key: "b",
+    scope: "city",
+    origin: "named",
+    title: "Tysons, Virginia",
+    url: "https://en.wikipedia.org/wiki/Tysons,_Virginia",
+    publisher: "Wikipedia",
+    text: "As recently as the 1950s, Tysons was a quiet rural intersection. In 1963 contracts were awarded.",
+    images: [{ id: "I2", url: "https://u/t.jpg", thumbUrl: "https://u/tt.jpg", pageUrl: "https://u/File:t" }],
+  },
+];
+
+const draft = (over: Partial<DraftNote>): DraftNote => ({
+  title: "From B Street to Constitution Avenue",
+  body: "The avenue was originally known as B Street and took its present name in 1931.",
+  era: "1931",
+  scope: "street",
+  sourceIds: ["S1"],
+  imageId: null,
+  ...over,
+});
+
+describe("groundNotes", () => {
+  it("keeps a note whose sources and years check out, with links to those sources", async () => {
+    const { notes, dropped } = await groundNotes([draft({ imageId: "I1" })], sources);
+    expect(dropped).toEqual([]);
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({
+      scope: "street",
+      sources: [{ title: "Constitution Avenue", url: "https://en.wikipedia.org/wiki/Constitution_Avenue", publisher: "Wikipedia" }],
+      image: { thumbUrl: "https://u/thumb.jpg", pageUrl: "https://u/File:x" },
+    });
+    expect(notes[0]!.id).toMatch(/^[0-9a-f]{16}$/);
+  });
+
+  it("drops a note that cites nothing it was given", async () => {
+    const { notes, dropped } = await groundNotes([draft({ sourceIds: ["S9"] }), draft({ title: "Other", sourceIds: [] })], sources);
+    expect(notes).toEqual([]);
+    expect(dropped.map((d) => d.reason)).toEqual(["cites no supplied source", "cites no supplied source"]);
+  });
+
+  it("drops a note stating a year its cited sources never mention", async () => {
+    const { notes, dropped } = await groundNotes(
+      [draft({ body: "The avenue was originally known as B Street and was renamed in 1934 after a long debate." })],
+      sources,
+    );
+    expect(notes).toEqual([]);
+    expect(dropped[0]!.reason).toContain("1934");
+  });
+
+  it("checks years against the cited sources only, not every source", async () => {
+    // 1963 is in S2, but this note cites only S1.
+    const { notes } = await groundNotes(
+      [draft({ body: "The avenue was originally known as B Street until contracts were awarded in 1963." })],
+      sources,
+    );
+    expect(notes).toEqual([]);
+  });
+
+  it("accepts a decade when the source has a year in that decade", async () => {
+    const { notes } = await groundNotes(
+      [draft({ title: "A country crossroads", body: "Until the 1960s this was a quiet rural intersection with a few stores.", era: "1950s-1960s", scope: "city", sourceIds: ["S2"] })],
+      sources,
+    );
+    expect(notes).toHaveLength(1);
+  });
+
+  it("removes an image that does not belong to a cited source, keeping the note", async () => {
+    const { notes } = await groundNotes([draft({ imageId: "I2" }), draft({ title: "Second", imageId: "I404" })], sources);
+    expect(notes).toHaveLength(2);
+    expect(notes.every((n) => n.image === undefined)).toBe(true);
+  });
+
+  it("drops duplicate titles and empty bodies", async () => {
+    const { notes, dropped } = await groundNotes([draft({}), draft({}), draft({ title: "Blank", body: " " })], sources);
+    expect(notes).toHaveLength(1);
+    expect(dropped.map((d) => d.reason)).toEqual(["duplicate title", "empty or too short"]);
+  });
+
+  it("gives the same note the same id every time", async () => {
+    const a = await groundNotes([draft({})], sources);
+    const b = await groundNotes([draft({})], sources);
+    expect(a.notes[0]!.id).toBe(b.notes[0]!.id);
+  });
+});
+
+describe("unsupportedYears", () => {
+  it("ignores numbers that are not years", () => {
+    expect(unsupportedYears("It is 60 feet wide and cost $7500.", "nothing")).toEqual([]);
+  });
+  it("flags only what is missing", () => {
+    expect(unsupportedYears("Built 1815, rebuilt 1900, busy in the 1920s.", "began operation in 1815")).toEqual(["1900", "1920s"]);
+  });
+});
