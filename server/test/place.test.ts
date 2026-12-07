@@ -6,6 +6,7 @@ describe("stripQuadrantSuffix", () => {
     ["Constitution Avenue Northwest", "Constitution Avenue"],
     ["K Street NW", "K Street"],
     ["5th Avenue N", "5th Avenue"],
+    ["O'Connell Street Lower", "O'Connell Street"],
     // A leading direction is part of the name.
     ["West Virginia Avenue NE", "West Virginia Avenue"],
     ["North Capitol Street", "North Capitol Street"],

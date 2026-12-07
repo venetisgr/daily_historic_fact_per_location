@@ -6,7 +6,7 @@ one Cloudflare Worker, Claude-written notes). The only Phase 1 item left is a
 run on a real iPhone in Expo Go.
 
 ## Verified so far (2026-12-07)
-- `npm test`: 90 server tests pass (unit, fixture replay, stubbed Claude replies). `npm run typecheck`: clean.
+- `npm test`: 94 server tests pass (unit, fixture replay, stubbed Claude replies). `npm run typecheck`: clean.
 - `app/e2e/smoke.mjs`: web build in headless Chromium at iPhone size with mocked GPS, 15 checks pass (re-run after the ordering change).
 - `npx expo-doctor`: 20/20. `npx expo export --platform ios` bundles.
 - Deployed with `npm run deploy -w server`. On the live site: `/health` 200; Tysons and Constitution Ave return Claude-written notes in about 5 to 6 s; a phone-sized headless browser with mocked GPS at Tysons shows the notes with 0 page errors. Wikipedia answered from Cloudflare's addresses without throttling in these runs.
@@ -17,6 +17,14 @@ run on a real iPhone in Expo Go.
 
 ## Shareable preview
 The live link above is the preview to share. The earlier static artifact ("Here Before Preview", slug `564e547b-1c3a-4d68-8dfc-e04b6cbc0da9`, built by `server/scripts/build-preview.ts`) still exists and is now redundant.
+
+## Areas tried on the live site (2026-12-07)
+26 places in `server/eval/locations.json`, run with `node server/scripts/try-areas.mjs <url>`: US cities, suburbs, small towns, farmland, a national park, a remote interstate, and London, Paris, Tokyo, Sydney, Dublin, Rome, Mexico City, plus open sea. All return notes in 4 to 8 s. Farmland returned nothing until the county fallback was added. Claims hand-checked against live sources for Fairfax City (12) and Barton County, Kansas (7): all supported. This list is the seed for the Phase 2 evaluation set.
+
+Known rough edges from that run:
+- Web geocoder (Nominatim) names can be odd: Tokyo gave street "B1F". iPhones use Apple's geocoder instead, untested.
+- Places whose only material is recent get recent notes (a 2018 geyser eruption, a 2001 tornado).
+- "Undated" notes still appear (sorted last); some are present-day descriptions.
 
 ## Not yet verified
 - Grounding at scale: hand-checks only so far. One low-effort run titled a note "A cold war microwave tower" from a two-sentence stub that never says "cold war"; stubs are now excluded, but only the Phase 2 evaluation set can say how often the model adds unsourced facts.
@@ -51,3 +59,5 @@ The live link above is the preview to share. The earlier static artifact ("Here 
 - 2026-12-07: One Worker serves both the web build (static assets) and the API, so the preview is a single same-origin link. workers.dev subdomain: `herebefore`.
 - 2026-12-07: The hosted API has a soft cap of 500 lookups a day (KV counter) until per-device limits arrive in Phase 5.
 - 2026-12-07: An article reached through a redirect (a whole state route) is used only if it has an outright History section; otherwise the street gets no source.
+- 2026-12-07: When no town or neighborhood article is found, the county's article is looked up (scope "region") so rural places still get a story.
+- 2026-12-07: A note citing only nearby landmarks takes its badge from their distance; "this street" requires citing the street's own article.

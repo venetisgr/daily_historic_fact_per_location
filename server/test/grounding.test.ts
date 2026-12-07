@@ -111,6 +111,15 @@ describe("groundNotes", () => {
     expect(dropped.map((d) => d.reason)).toEqual(["duplicate title", "empty or too short"]);
   });
 
+  it("badges a note built from nearby landmarks by their distance, not the model's guess", async () => {
+    const landmark: Source = { ...sources[0]!, id: "S3", key: "c", scope: "neighborhood", origin: "nearby", title: "A church", url: "https://en.wikipedia.org/wiki/A_church", text: "The church was built in 1863 on land chosen by its congregation.", images: [] };
+    const { notes } = await groundNotes(
+      [draft({ title: "A church", body: "The church was built in 1863 on land chosen by its congregation.", era: "1863", scope: "street", sourceIds: ["S3"] })],
+      [...sources, landmark],
+    );
+    expect(notes[0]!.scope).toBe("neighborhood");
+  });
+
   it("leads with the street's story, then the town's, then nearby landmarks; undated notes go last", async () => {
     const nearby: Source = { ...sources[0]!, id: "S3", key: "c", scope: "spot", origin: "nearby", title: "A statue", url: "https://en.wikipedia.org/wiki/A_statue", text: "The statue was dedicated in 1948 after years of fundraising.", images: [] };
     const { notes } = await groundNotes(

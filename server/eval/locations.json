@@ -1,0 +1,132 @@
+[
+ { "name": "Times Square, New York",
+  "lat": 40.758,
+  "lon": -73.9855,
+  "kind": "dense city"
+ },
+ { "name": "Michigan Avenue, Chicago",
+  "lat": 41.8881,
+  "lon": -87.6245,
+  "kind": "dense city"
+ },
+ { "name": "Haight Street, San Francisco",
+  "lat": 37.7699,
+  "lon": -122.4469,
+  "kind": "city neighborhood"
+ },
+ { "name": "M Street, Georgetown DC",
+  "lat": 38.9052,
+  "lon": -77.0628,
+  "kind": "city neighborhood"
+ },
+ { "name": "King Street, Old Town Alexandria",
+  "lat": 38.8048,
+  "lon": -77.0469,
+  "kind": "historic town"
+ },
+ { "name": "Wilson Blvd, Clarendon, Arlington",
+  "lat": 38.8868,
+  "lon": -77.0953,
+  "kind": "inner suburb"
+ },
+ { "name": "Reston Town Center",
+  "lat": 38.9586,
+  "lon": -77.357,
+  "kind": "suburb"
+ },
+ { "name": "Residential street, Fairfax City",
+  "lat": 38.8462,
+  "lon": -77.3064,
+  "kind": "ordinary suburb"
+ },
+ { "name": "Marfa, Texas",
+  "lat": 30.3095,
+  "lon": -104.0206,
+  "kind": "small town"
+ },
+ { "name": "Farmland, central Kansas",
+  "lat": 38.5,
+  "lon": -98.5,
+  "kind": "rural"
+ },
+ { "name": "Fleet Street, London",
+  "lat": 51.5142,
+  "lon": -0.1075,
+  "kind": "non-US, English"
+ },
+ { "name": "Rue de Rivoli, Paris",
+  "lat": 48.8606,
+  "lon": 2.3376,
+  "kind": "non-US, accented names"
+ },
+ { "name": "Shibuya, Tokyo",
+  "lat": 35.6595,
+  "lon": 139.7005,
+  "kind": "non-US, non-Latin names"
+ },
+ { "name": "Gulf of Guinea (open sea)",
+  "lat": 0.0,
+  "lon": 0.0,
+  "kind": "nowhere"
+ },
+ { "name": "George Street, Sydney",
+  "lat": -33.8688,
+  "lon": 151.207,
+  "kind": "non-US, English"
+ },
+ { "name": "O'Connell Street, Dublin",
+  "lat": 53.3498,
+  "lon": -6.2603,
+  "kind": "non-US, English"
+ },
+ { "name": "Via dei Fori Imperiali, Rome",
+  "lat": 41.8925,
+  "lon": 12.4853,
+  "kind": "non-US, ancient"
+ },
+ { "name": "Zocalo, Mexico City",
+  "lat": 19.4326,
+  "lon": -99.1332,
+  "kind": "non-US, accented names"
+ },
+ { "name": "Old Faithful, Yellowstone",
+  "lat": 44.4605,
+  "lon": -110.8281,
+  "kind": "national park"
+ },
+ { "name": "Interstate 80, rural Nevada",
+  "lat": 40.7,
+  "lon": -116.0,
+  "kind": "highway, remote"
+ },
+ { "name": "Harvard Yard, Cambridge",
+  "lat": 42.3744,
+  "lon": -71.1169,
+  "kind": "campus"
+ },
+ { "name": "Venice Beach boardwalk, Los Angeles",
+  "lat": 33.985,
+  "lon": -118.4695,
+  "kind": "beach district"
+ },
+ { "name": "Main Street, Galena, Illinois",
+  "lat": 42.4167,
+  "lon": -90.429,
+  "kind": "small historic town"
+ },
+ { "name": "Legacy West, Plano, Texas",
+  "lat": 33.0775,
+  "lon": -96.825,
+  "kind": "new edge suburb"
+ },
+ { "name": "Countryside near Middleburg, Virginia",
+  "lat": 38.9687,
+  "lon": -77.7355,
+  "kind": "rural"
+ },
+ { "name": "Subdivision cul-de-sac, Ashburn, Virginia",
+  "lat": 39.03,
+  "lon": -77.489,
+  "kind": "ordinary suburb"
+ }
+]

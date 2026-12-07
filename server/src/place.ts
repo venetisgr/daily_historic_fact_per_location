@@ -10,11 +10,13 @@ export function normalizeName(s: string): string {
     .trim();
 }
 
-const QUADRANT = /^(north|south|east|west|northeast|northwest|southeast|southwest|ne|nw|se|sw|n|s|e|w)\.?$/i;
+/** Trailing words that mark a section of a street rather than name it. */
+const QUADRANT = /^(north|south|east|west|northeast|northwest|southeast|southwest|ne|nw|se|sw|n|s|e|w|upper|lower)\.?$/i;
 
 /**
- * Drops a trailing quadrant suffix: "Constitution Avenue Northwest" →
- * "Constitution Avenue". A leading direction is part of the name and stays:
+ * Drops a trailing quadrant or section suffix: "Constitution Avenue Northwest"
+ * → "Constitution Avenue", "O'Connell Street Lower" → "O'Connell Street".
+ * A leading direction is part of the name and stays:
  * "West Virginia Avenue NE" → "West Virginia Avenue", never "Virginia Avenue".
  */
 export function stripQuadrantSuffix(street: string): string {

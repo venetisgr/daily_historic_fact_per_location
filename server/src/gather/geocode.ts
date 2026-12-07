@@ -27,11 +27,18 @@ export class NominatimGeocoder implements Geocoder {
   }
 }
 
+const ADMIN_UNIT = /\b(community board|community district|ward \d+|district \d+|precinct)\b/i;
+
 export function placeFromNominatim(a: Record<string, string>): PlaceHint {
   const pick = (...keys: string[]) => keys.map((k) => a[k]).find((v) => v && v.trim());
+  // Footways and paths carry names like "B1F"; administrative units like
+  // "Manhattan Community Board 5" are not what anyone calls their neighbourhood.
+  const neighborhood = ["neighbourhood", "suburb", "quarter", "city_district"]
+    .map((k) => a[k])
+    .find((v) => v && v.trim() && !ADMIN_UNIT.test(v));
   const place: PlaceHint = {
-    street: pick("road", "pedestrian", "footway", "path"),
-    neighborhood: pick("neighbourhood", "suburb", "quarter", "city_district"),
+    street: pick("road", "pedestrian"),
+    neighborhood,
     city: pick("city", "town", "village", "hamlet", "municipality"),
     county: pick("county"),
     region: pick("state", "province", "region"),

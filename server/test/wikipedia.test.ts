@@ -226,7 +226,31 @@ describe("historyExcerpt", () => {
   });
 });
 
+describe("county fallback", () => {
+  it("looks up the county only when no town or neighbourhood article was found", async () => {
+    const rural = fakeWiki({ search: [{ pageid: 20, title: "Barton County, Kansas", coordinates: [38.48, -98.75] }], text: { 20: "Lead.\n\n== History ==\nThe county was organized in 1872 and named for Clara Barton.\n" } });
+    const gatherer = new WikipediaGatherer({ userAgent: "test", fetch: rural.fetch });
+    const sources = await gatherer.gather({ lat: 38.5, lon: -98.5 }, { street: "Northeast 150 Avenue", city: "Farhman", county: "Barton County", region: "Kansas" });
+    expect(sources).toHaveLength(1);
+    expect(sources[0]).toMatchObject({ title: "x", scope: "region", origin: "named" });
+    expect(rural.calls).toContain("search:Barton County Kansas");
+
+    const town = fakeWiki({ search: [{ pageid: 21, title: "Marfa, Texas", coordinates: [30.31, -104.02] }] });
+    await new WikipediaGatherer({ userAgent: "test", fetch: town.fetch }).gather({ lat: 30.3095, lon: -104.0206 }, { city: "Marfa", county: "Presidio County", region: "Texas" });
+    expect(town.calls.some((c) => c.includes("Presidio County"))).toBe(false);
+  });
+});
+
 describe("placeFromNominatim", () => {
+  it("ignores footway names and administrative units", () => {
+    expect(placeFromNominatim({ footway: "B1F", suburb: "Manhattan Community Board 5", neighbourhood: "", city: "New York" })).toEqual({ city: "New York" });
+    expect(placeFromNominatim({ road: "7th Avenue", suburb: "Manhattan Community Board 5", quarter: "Theater District", city: "New York" })).toEqual({
+      street: "7th Avenue",
+      neighborhood: "Theater District",
+      city: "New York",
+    });
+  });
+
   it("maps address parts and omits missing ones", () => {
     expect(placeFromNominatim({ road: "Main St", town: "Vienna", state: "Virginia" })).toEqual({
       street: "Main St",

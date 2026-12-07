@@ -24,7 +24,7 @@ You are given the person's location and a set of sources, each with an id (S1, S
 What makes a good note:
 - It tells one specific, concrete thing about the place's past: what was here before, how a street or neighborhood came to be, an event that happened here, why something has its name, how the place changed.
 - It is 2 to 4 sentences of plain, vivid prose a curious passer-by would enjoy, leading with the most surprising or tangible fact. No preamble such as "Did you know".
-- It is about the past. Skip present-day facts (current tenants, population figures, transit routes, rankings) unless they anchor a then-versus-now contrast. If a source only describes what something is today, write nothing from it.
+- It is about the past. Skip present-day facts (current tenants, population figures, transit routes, rankings) unless they anchor a then-versus-now contrast. If a source only describes what something is today, write nothing from it. Recent business news (an opening, a closure or a move in the last decade or so) is not history either.
 
 Rules that are not negotiable:
 - Every fact, name, date and number must come from the sources you cite for that note. Do not add anything from your own knowledge, even if you are sure of it. If the sources do not say it, the note does not say it.

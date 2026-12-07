@@ -70,8 +70,17 @@ export class WikipediaGatherer implements Gatherer {
       lookups.push(this.article({ names: [place.city, `${place.city} City`], context: place.region, point, maxDistanceM: 40_000, scope: "city", place }));
     }
 
-    const [nearby, ...articles] = await Promise.all([this.nearby(point), ...lookups]);
-    return [...articles.filter((s): s is Source => s !== null), ...nearby];
+    const [nearby, ...found] = await Promise.all([this.nearby(point), ...lookups]);
+    const articles = found.filter((s): s is Source => s !== null);
+
+    // Out in the country there is often no town article at all. The county's
+    // history is the widest thing still worth telling.
+    const hasArea = articles.some((s) => s.scope === "neighborhood" || s.scope === "city");
+    if (!hasArea && place.county) {
+      const county = await this.article({ names: [place.county], context: place.region, point, maxDistanceM: 120_000, scope: "region", place });
+      if (county) articles.push(county);
+    }
+    return [...articles, ...nearby];
   }
 
   /** Geotagged articles around the point, with their intro paragraphs. */

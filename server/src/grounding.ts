@@ -62,7 +62,11 @@ export async function groundNotes(drafts: DraftNote[], sources: Source[]): Promi
     // A note cannot claim to be more local than the most local source it
     // cites: one drawn only from the city article is not about "this street".
     const mostLocal = cited.reduce((best, s) => (SCOPE_ORDER[s.scope] < SCOPE_ORDER[best] ? s.scope : best), cited[0]!.scope);
-    const scope = SCOPE_ORDER[draft.scope] < SCOPE_ORDER[mostLocal] ? mostLocal : draft.scope;
+    // "This street" is only earned by citing the street's own article. A
+    // note built from nearby landmarks takes its badge from how far away
+    // they are, which we know, rather than from the model's guess.
+    const citesNamed = cited.some((s) => s.origin === "named");
+    const scope = !citesNamed || SCOPE_ORDER[draft.scope] < SCOPE_ORDER[mostLocal] ? mostLocal : draft.scope;
 
     seenTitles.add(titleKey);
     const note: Note = {

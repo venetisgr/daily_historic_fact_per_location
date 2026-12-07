@@ -44,3 +44,8 @@
 - What happened: right after registering the subdomain and deploying, every request failed with a TLS handshake alert; it worked on the third try about a minute later.
 - Why it mattered: it looks like a broken deploy or a blocked host.
 - Do instead: wait and retry before changing anything.
+
+## Try many kinds of place before trusting a location feature
+- What happened: two reference places passed everything; 26 varied ones exposed an empty result on farmland (no town article), an administrative name shown as the neighbourhood ("Manhattan Community Board 5"), a footway name shown as the street, "O'Connell Street Lower" missing its article, and landmark notes badged "this street".
+- Why it mattered: each was invisible in the fixtures and each would have been a first impression for some user.
+- Do instead: after any change to geocoding, matching, ranking or the prompt, run `server/scripts/try-areas.mjs` against a deployed or local server and read the output; add any new failing place to `server/eval/locations.json`.

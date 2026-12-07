@@ -52,7 +52,7 @@ real history notes with source links.
 - Seen-notes memory on device and a "Tell me another" action.
 - Cell cache (about 150 m, 30 days).
 - Honest empty state when sources are thin.
-- Evaluation set of about 30 coordinates with a judge model scoring grounding.
+- Evaluation set of about 30 coordinates with a judge model scoring grounding (26 are already in `server/eval/locations.json`).
 - Trial of the web search fallback behind a flag; keep only if the evaluation improves.
 
 **You can verify**
