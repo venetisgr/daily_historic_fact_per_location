@@ -16,15 +16,17 @@ run on a real iPhone in Expo Go.
 - Independent review done; all nine findings addressed, each with a test where the code is testable offline.
 
 ## Shareable preview
-The live link above is the preview to share. The earlier static artifact ("Here Before Preview", slug `564e547b-1c3a-4d68-8dfc-e04b6cbc0da9`, built by `server/scripts/build-preview.ts`) still exists and is now redundant.
+- The live link is the real thing to share.
+- The artifact "Here Before Preview" (slug `564e547b-1c3a-4d68-8dfc-e04b6cbc0da9`, shared by the user with people outside their organization) is a saved copy of the latest all-places run plus what it showed. Rebuild with `node server/scripts/try-areas.mjs <url> results.json` then `node server/scripts/build-preview.mjs results.json`, and republish `preview/` in replace mode.
 
-## Areas tried on the live site (2026-12-07)
-26 places in `server/eval/locations.json`, run with `node server/scripts/try-areas.mjs <url>`: US cities, suburbs, small towns, farmland, a national park, a remote interstate, and London, Paris, Tokyo, Sydney, Dublin, Rome, Mexico City, plus open sea. All return notes in 4 to 8 s. Farmland returned nothing until the county fallback was added. Claims hand-checked against live sources for Fairfax City (12) and Barton County, Kansas (7): all supported. This list is the seed for the Phase 2 evaluation set.
+## Areas tried on the live site (latest run 2026-12-08)
+28 places in `server/eval/locations.json` (the two original examples plus 26 more), run with `node server/scripts/try-areas.mjs <url>`: US cities, suburbs, small towns, farmland, a national park, a remote interstate, and London, Paris, Tokyo, Sydney, Dublin, Rome, Mexico City, plus open sea. Latest run: 28 of 28 returned notes, 140 notes, median 5.7 s, 10 undated. Farmland returned nothing until the county fallback was added. Claims hand-checked against live sources for Fairfax City (12) and Barton County, Kansas (7): all supported. This list is the seed for the Phase 2 evaluation set.
 
 Known rough edges from that run:
 - Web geocoder (Nominatim) names can be odd: Tokyo gave street "B1F". iPhones use Apple's geocoder instead, untested.
 - Places whose only material is recent get recent notes (a 2018 geyser eruption, a 2001 tornado).
 - "Undated" notes still appear (sorted last); some are present-day descriptions.
+- Headlines are not checked by the gate. One overstated ("once named for Jefferson" for a street that nearly was); the prompt now demands literal headlines and the next full run read plainly, but nothing enforces it.
 
 ## Not yet verified
 - Grounding at scale: hand-checks only so far. One low-effort run titled a note "A cold war microwave tower" from a two-sentence stub that never says "cold war"; stubs are now excluded, but only the Phase 2 evaluation set can say how often the model adds unsourced facts.

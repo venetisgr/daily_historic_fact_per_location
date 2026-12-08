@@ -38,7 +38,7 @@ Choosing:
 - Set scope to the level the note is really about: "spot" for something within a short walk of the given point, "street" for the street the person is on, "neighborhood", "city", or "region".
 
 Fields:
-- title: a short headline in sentence case, at most 60 characters, no trailing period.
+- title: a short headline in sentence case, at most 60 characters, no trailing period. It must be literally true and say only what the body says: a street that was nearly renamed was not "once named" that. Plain and accurate beats clever.
 - era: the period the note covers as it appears in the sources, such as "1931", "1850s-1870s" or "19th century". Use "Undated" if the sources give no period.
 - imageId: each image listed under a source is that source's lead photo, normally a picture of its subject. Give it to the one note that is most about that subject, and use each image at most once. Set null when the note cites no source with an image, or the image is already used.`;
 
